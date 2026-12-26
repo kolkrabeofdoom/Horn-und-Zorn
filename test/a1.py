@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 # Bildfolgen fuer Bewegungen: python3 a1.py szenario...
 import sys,time,io;
 from run import S

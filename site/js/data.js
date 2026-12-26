@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Kämpfer:innen: Aussehen, Werte, Texte. Bemalung: paint(x,y,z,bone) -> 4 Felder (Meter, >0 = innen)
 // Regionen: 0 = helles Fell, 1 = Kleidung A, 2 = Kleidung B, 3 = Leuchten/Akzent
 const abs = Math.abs, min = Math.min, max = Math.max;

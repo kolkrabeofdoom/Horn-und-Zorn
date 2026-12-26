@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 """Alle Figuren fuer "Horn & Zorn": Modell, Kleidung, Rig, Mimik, komplett per Skript.
 
 Aufruf:  blender -b -P figuren.py -- FIGUR AUSGABEORDNER   (Blender ab 5.x)

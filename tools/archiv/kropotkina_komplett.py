@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 """Ergaenzt kropotkina.blend um Horn, Hufe, Augen, Naeten, Maehne und die Spielbewegungen als Actions.
 Aufruf: blender -b -P kropotkina_komplett.py -- ORDNER   (ORDNER enthaelt kropotkina.blend und kropotkina_daten.json)"""
 import bpy, sys, json, os

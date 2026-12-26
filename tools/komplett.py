@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 """Ergaenzt FIGUR_modell.blend um Horn, Hufe, Augen, Naeten, Maehne und die Spielbewegungen als Actions.
 Aufruf: blender -b -P komplett.py -- FIGUR ORDNER   (ORDNER enthaelt FIGUR_modell.blend und FIGUR_daten.json)"""
 import bpy, sys, json, os

@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Kampflogik, Spezialfähigkeiten, KI
 import * as THREE from 'three';
 import { POSE, MV, STRIDE, RIGMOVES, idlePose, clonePose, lerpTo, evalKeys, walkPose, dancePose } from './anim.js';

@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 """Kropotkina: Modell + Rig fuer "Horn & Zorn", komplett per Skript.
 
 Aufruf:  blender -b -P kropotkina.py -- AUSGABEORDNER      (Blender ab 5.x)

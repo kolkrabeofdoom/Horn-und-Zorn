@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Fünf Arenen: Himmel-Shader, gemusterter Boden mit echter Spiegelung, Kulissen, Publikum
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';

@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import sys,subprocess;
 from run import S
 s=S(560,400,1);s.ev("document.querySelector('#hud').style.display='none'")

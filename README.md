@@ -64,6 +64,16 @@ Jede Figur hat drei Spezialangriffe: Spezial allein, Vor + Spezial und Runter + 
 - Porträts, Titelbild und Kulissen mit FLUX in InvokeAI erzeugt, Musik mit Suno.
 - Programmiert zusammen mit Claude.
 
-Eine Lizenz für das Spiel selbst ist noch nicht festgelegt.
+## Lizenz
+
+| Was | Lizenz | Heißt kurz gesagt |
+|---|---|---|
+| Programmcode: `site/js`, `site/index.html`, `tools`, `test` | [GNU AGPL 3.0](LICENSE) oder neuer | Nutzen, umbauen, weitergeben, solange der Quellcode offen bleibt. Das gilt auch für veränderte Fassungen, die nur auf einem Server laufen. |
+| Bilder, Musik, 3D-Figuren: `site/img`, `site/music`, `site/models`, `blender`, Bilder in `docs` | [CC BY-NC-SA 4.0](site/lizenzen/CC-BY-NC-SA-4.0.txt) | Teilen und bearbeiten mit Namensnennung und unter derselben Lizenz, aber nicht kommerziell. |
+| three.js und die Schriften | MIT und SIL OFL | Liegen in `site/lib` und `site/fonts` mit ihren eigenen Lizenzen. |
+
+Medien und Programm sind eigenständige Werke, die hier nur zusammen ausgeliefert werden. Als Namensnennung genügt „Horn & Zorn von kolkrabeofdoom" mit einem Link auf dieses Repo. Bilder und Musik sind mit KI-Werkzeugen entstanden, die Lizenz gilt für sie, soweit daran Rechte bestehen.
+
+Copyright © 2026 kolkrabeofdoom
 
 Kein Einhorn kam zu Schaden, höchstens die Besitzverhältnisse.

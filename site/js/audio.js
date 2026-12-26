@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Alles synthetisch: Musik, Treffer, Wiehern, Ansagen
 let A, master, mus, sfx, rev, nb, cur = null, timer = 0, voice = null;
 export const S = { music: .5, fx: .9, speech: true };

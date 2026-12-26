@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import sys,time;
 from run import S
 t=time.time();s=S(1280,720,'auto');g=s.g;print('Laden',round(time.time()-t,1));print(s.ev("({gpu:__g.GPU,lite:__g.opt.lite,lv:__g.lv,px:[__g.renderer.domElement.width,__g.renderer.domElement.height]})"));s.shot('/tmp/l0.png')

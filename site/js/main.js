@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Ablauf, Eingabe, Kamera, Oberfläche
 import * as THREE from 'three';
 import { FIGHTERS, STAGES, byId } from './data.js';

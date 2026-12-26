@@ -16,4 +16,9 @@ Hinweise
 - Gamepads gibt der Browser je nach Version nur ueber HTTPS oder localhost frei.
 - Der Browser braucht WebGL 2 und eingeschaltete Hardwarebeschleunigung.
 
-Fremde Teile: three.js (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
+Lizenzen (Texte im Ordner lizenzen)
+- Programm: GNU AGPL 3.0 oder neuer. Weitergeben und veraendern erlaubt, solange der Quellcode offen bleibt.
+  Wer eine veraenderte Fassung auf einen Server stellt, muss den Spielenden deren Quellcode anbieten.
+- Bilder, Musik und 3D-Figuren: CC BY-NC-SA 4.0. Namensnennung, nicht kommerziell, gleiche Lizenz.
+- Fremde Teile: three.js (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
+- Quellcode: https://github.com/kolkrabeofdoom/Horn-und-Zorn

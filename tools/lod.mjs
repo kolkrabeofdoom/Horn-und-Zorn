@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Leichte Fassungen (weniger Dreiecke, gleiche Punkte) als zusaetzliche Netze in die GLB-Dateien legen: Schatten, Spiegelung, Handy
 import fs from 'fs'; import { MeshoptSimplifier as S } from 'meshoptimizer'; await S.ready;
 for (const f of process.argv.slice(2)) {

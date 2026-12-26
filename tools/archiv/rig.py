@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import bpy,json,time
 bpy.ops.wm.read_factory_settings(use_empty=True);j=json.load(open('/tmp/body.json'));P=j['p'];I=j['i'];B=j['bind'];S=lambda v:(v[0],-v[2],v[1])
 me=bpy.data.meshes.new('b');me.from_pydata([S(P[k:k+3]) for k in range(0,len(P),3)],[],[I[k:k+3] for k in range(0,len(I),3)]);ob=bpy.data.objects.new('Einhorn',me);bpy.context.collection.objects.link(ob)

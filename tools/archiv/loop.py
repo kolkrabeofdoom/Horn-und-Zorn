@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import json,glob,subprocess,re,numpy as np
 from scipy.signal import stft
 SR=44100;U='wav/'

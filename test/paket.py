@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 # Beide weitergebbaren Fassungen ohne jedes Internet pruefen
 import time,subprocess,shutil,zipfile,os
 from playwright.sync_api import sync_playwright

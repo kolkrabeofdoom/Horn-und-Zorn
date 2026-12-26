@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import sys,time;
 from run import S
 q=int(sys.argv[1]);s=S(960,540,q);g=s.g

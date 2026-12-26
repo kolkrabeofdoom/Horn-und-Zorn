@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 import sys,time;
 from run import S
 s=S(1280,720,1);g=s.g;s.ev("__g.setMode('duel');__g.openSel()");s.step(40);s.shot('/tmp/x1.png')

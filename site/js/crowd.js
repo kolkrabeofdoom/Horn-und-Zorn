@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Publikum: leichte Einhornkoerper in zwei gebackenen Posen (ruhig / Jubel), im Shader ueberblendet
 import * as THREE from 'three';
 import { buildBody, Unicorn, BIND, BONES, opt } from './unicorn.js';

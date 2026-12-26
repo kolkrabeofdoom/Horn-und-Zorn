@@ -1,3 +1,4 @@
+# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 # Echte Schleife ohne Testhaken: Titel, Vorbau der Arenen, Kampf, Speicher, Einstellungen
 import time,re,subprocess,sys;
 from run import route

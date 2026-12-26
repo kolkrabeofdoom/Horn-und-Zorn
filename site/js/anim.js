@@ -1,3 +1,4 @@
+// Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
 // Posen (IK-Ziele) und Normalangriffe. Hände relativ zur Brust, Füße relativ zum Standpunkt.
 const S = { hip: [0, .90, 0], hr: [-.55, .08, 0], ch: [-.12, .12, 0], hd: [-.05, .05, 0], hR: [.26, .12, .20], hL: [.42, .17, -.10], fR: [-.27, 0, .20], fL: [.27, 0, -.14], pR: .0, pL: 0, jaw: 0, spin: 0, tR: 0, tL: 0 };
 const mk = (o, b = S) => ({ ...b, ...o });
