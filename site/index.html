@@ -123,12 +123,11 @@ p{margin:0}
 #fin div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px;pointer-events:auto}
 #fin button{background:var(--ink);border:3px solid var(--butter);border-radius:9px;padding:8px 20px;font-family:var(--disp);font-size:clamp(15px,2vw,22px)}#fin button+button{border-color:#ff9ac8}#fin kbd{color:var(--butter)}
 kbd{font:700 .92em "Chakra Petch",monospace;border:2px solid currentColor;border-radius:6px;padding:0 .45em;display:inline-block;min-width:1.9em;text-align:center}
-#pbt{position:absolute;top:clamp(74px,11vw,112px);left:50%;transform:translateX(-50%);pointer-events:auto;background:#120b1cb0;border-radius:6px;padding:0 14px;font-size:14px}
+#clk,#pbt{pointer-events:auto;cursor:pointer;touch-action:manipulation}#pbt{display:flex;justify-content:center;width:52px;height:46px;margin:0 auto;padding:5px 0 0}#pbt svg{width:26px;height:26px;border-radius:50%;background:#120b1cb0;box-shadow:0 0 0 1.5px #fff9;stroke:#fff;stroke-width:2.6;stroke-linecap:round}#pbt:hover svg{background:var(--pink)}
 .tch .mt{bottom:auto;top:calc(88px + env(safe-area-inset-top,0px));width:29vw}.tch .mt span{display:none}.tch .call{top:calc(112px + env(safe-area-inset-top,0px))}.tch #fin{bottom:auto;top:46%}
 </style>
 <div id="hud" hidden>
-  <div class="bars"><div class="L"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div><div id="clk">75</div><div class="R"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div></div>
-  <button id="pbt">Pause</button>
+  <div class="bars"><div class="L"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div><div><div id="clk">75</div><button id="pbt" aria-label="Pause" title="Pause"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 8.6v8.8M16 8.6v8.8"/></svg></button></div><div class="R"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div></div>
   <div class="call L"></div><div class="call R"></div><div class="cmb L"></div><div class="cmb R"></div>
   <div id="big"><b></b><span></span></div>
   <div id="fin" hidden><p>Noch wackelt jemand. Wie soll das enden?</p><div><button id="fF"></button><button id="fH"></button></div></div>

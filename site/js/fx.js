@@ -96,14 +96,15 @@ export class FX {
   }
   reset() { for (const e of this.live) e.end?.(); this.live = []; this.P.clear(); this.grayT = this.darkT = 0; for (const t of this.trails) t.pts = []; }
   // ---- Nachbearbeitung: ein Szenenbild mit Kantenglaettung, Leuchten ueber eine Kette halbierter Bilder, alles Weitere in einem Durchgang ----
-  initPost(w, h, pr, q) {
-    const W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr)), half = THREE.HalfFloatType, sm = q >= 2 ? 4 : q === 1 && pr <= 1 ? 2 : 0;
+  // glatt: Kanten im letzten Bildschritt glaetten statt mit MSAA (Handys)
+  initPost(w, h, pr, q, glatt = false) {
+    const W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr)), half = THREE.HalfFloatType, sm = glatt ? 0 : q >= 2 ? 4 : q === 1 ? 2 : 0;
     if (!this.fin) this.shaders();
     if (this.rt && this.rt.samples !== sm) { this.rt.dispose(); this.rt = null; }
     if (this.rt) this.rt.setSize(W, H); else this.rt = new THREE.WebGLRenderTarget(W, H, { type: half, samples: sm });
     const n = q >= 1 ? 5 : 3; while (this.mips.length > n) for (const t of this.mips.pop()) t.dispose();
     for (let i = 0; i < n; i++) { const f = 2 ** (i + (q >= 1 ? 1 : 2)), a = Math.max(2, Math.round(W / f)), b = Math.max(2, Math.round(H / f)); if (this.mips[i]) for (const t of this.mips[i]) t.setSize(a, b); else this.mips[i] = [0, 1].map(() => new THREE.WebGLRenderTarget(a, b, { type: half, depthBuffer: false })); }
-    this.q = q; this.fin.uniforms.uAsp.value = w / h; this.P.m.uniforms.uH.value = H;
+    this.q = q; this.fin.uniforms.uAsp.value = w / h; this.fin.uniforms.uPx.value.set(glatt ? 1 / W : 0, 1 / H); this.P.m.uniforms.uH.value = H;
   }
   shaders() {
     const V = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', M = (u, f) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: V, fragmentShader: 'varying vec2 v;' + f }), t = () => ({ value: null }); this.mips = [];
@@ -113,12 +114,19 @@ export class FX {
       void main(){vec3 k=(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))*.125+s(0.,0.)*.125+(s(-2.,0.)+s(2.,0.)+s(0.,-2.)+s(0.,2.))*.0625+(s(-2.,-2.)+s(2.,-2.)+s(-2.,2.)+s(2.,2.))*.03125;gl_FragColor=vec4(k,1.);}`);
     this.upM = M({ a: t(), b: t(), px: { value: new THREE.Vector2() } }, `uniform sampler2D a,b;uniform vec2 px;vec3 s(float x,float y){return texture2D(b,v+px*vec2(x,y)).rgb;}
       void main(){vec3 k=(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.)+2.*(s(-1.,0.)+s(1.,0.)+s(0.,-1.)+s(0.,1.))+4.*s(0.,0.))/16.;gl_FragColor=vec4(texture2D(a,v).rgb+k,1.);}`);
-    this.fin = M({ tDiffuse: t(), tB: t(), uB: { value: .24 }, uT: { value: 0 }, uAsp: { value: 1 }, uShock: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCA: { value: 0 }, uGray: { value: 0 }, uDark: { value: 0 }, uFl: { value: new THREE.Vector4() }, uZ: { value: 0 } }, `uniform sampler2D tDiffuse,tB;uniform float uB,uT,uAsp,uCA,uGray,uDark,uZ;uniform vec4 uShock[3];uniform vec4 uFl;
+    this.fin = M({ tDiffuse: t(), tB: t(), uB: { value: .24 }, uT: { value: 0 }, uAsp: { value: 1 }, uShock: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uCA: { value: 0 }, uGray: { value: 0 }, uDark: { value: 0 }, uFl: { value: new THREE.Vector4() }, uZ: { value: 0 }, uPx: { value: new THREE.Vector2() } }, `uniform sampler2D tDiffuse,tB;uniform float uB,uT,uAsp,uCA,uGray,uDark,uZ;uniform vec4 uShock[3];uniform vec4 uFl;uniform vec2 uPx;
+      float mx(vec3 c){return max(c.r,max(c.g,c.b));}vec3 T(vec2 p){vec3 c=min(textureLod(tDiffuse,p,0.).rgb,vec3(64.));return c/(1.+mx(c));}float L(vec3 c){return sqrt(dot(c,vec3(.3,.6,.1)));}
       vec3 aces(vec3 x){x*=.62;mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(b*x,0.,1.);}
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){vec2 u=v;for(int i=0;i<3;i++){vec4 s=uShock[i];if(s.w>0.){vec2 d=(v-s.xy)*vec2(uAsp,1.);float l=length(d),w=.07;float k=smoothstep(w,0.,abs(l-s.z))*s.w;u-=normalize(d+1e-5)/vec2(uAsp,1.)*k*.045;}}
         vec2 c=u-.5;float ca=(.0010+uCA*.010)*dot(c,c)*4.;vec3 k;
         if(uZ>.01){k=vec3(0.);float j=h(gl_FragCoord.xy+uT);for(int i=0;i<8;i++){float f=1.-uZ*.12*(float(i)+j)/8.;k+=vec3(texture2D(tDiffuse,.5+c*(f+ca)).r,texture2D(tDiffuse,.5+c*f).g,texture2D(tDiffuse,.5+c*(f-ca)).b);}k/=8.;}
+        else if(uPx.x>0.&&uCA<.03){ // Kantenglaettung nach dem Prinzip von FXAA, gerechnet mit gestauchten Helligkeiten; Flaechen werden leicht nachgeschaerft
+          vec3 m=T(u),n1=T(u-uPx),n2=T(u+vec2(uPx.x,-uPx.y)),n3=T(u+vec2(-uPx.x,uPx.y)),n4=T(u+uPx);float l=L(m),a=L(n1),b=L(n2),d=L(n3),e=L(n4),lo=min(l,min(min(a,b),min(d,e))),hi=max(l,max(max(a,b),max(d,e)));
+          vec2 q=vec2(d+e-a-b,a+d-b-e);float g=smoothstep(.12,.4,(abs(q.x)+abs(q.y))/(hi-lo+1e-4)); // duenne Linien haben keine klare Richtung und bleiben, wie sie sind
+          if(hi-lo>max(.035,hi*.09)&&g>0.){q=clamp(q/(min(abs(q.x),abs(q.y))+max((a+b+d+e)*.03125,.0078)),-8.,8.)*uPx;vec3 A=.5*(T(u-q/6.)+T(u+q/6.)),B=A*.5+.25*(T(u-q*.5)+T(u+q*.5));float s=L(B);m=mix(m,s<lo||s>hi?A:B,g);}
+          else m=clamp(m+(m-.25*(n1+n2+n3+n4))*.3,min(m,min(min(n1,n2),min(n3,n4))),max(m,max(max(n1,n2),max(n3,n4))));
+          k=m/max(1.-mx(m),.02);}
         else k=vec3(texture2D(tDiffuse,u+c*ca).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-c*ca).b);
         k+=texture2D(tB,u).rgb*uB;k*=1.-uDark*.5;k=mix(k,vec3(dot(k,vec3(.25,.65,.1)))*vec3(.92,.95,1.08),uGray);k+=uFl.rgb*uFl.a;
         k*=1.-.52*smoothstep(.35,1.05,length(c*vec2(1.1,1.15))*1.35);k=aces(k);

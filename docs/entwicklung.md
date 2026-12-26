@@ -19,6 +19,8 @@ Daneben liegt `site/sw.js`, der Offline-Vorrat (siehe unten).
 
 Gezeichnet wird ein Zwischenbild zwischen zwei Kampfschritten, deshalb läuft es auf 75, 144 oder 240 Hz gleichmäßig. Haare rechnen immer nach der fertigen Körperhaltung. Alle Shader werden beim Laden übersetzt, damit im Kampf nichts stockt.
 
+Stoffmuster und Bodenlinien entstehen im Shader. Dort gibt es kleine Helfer, die wissen, wie groß ein Bildpunkt gerade ist: `li` zeichnet eine Linie, die unterhalb der Pixelbreite blasser statt lückenhaft wird, `we` blendet eine Welle aus, bevor sie feiner wird als das Bild. Neue Muster sollten sie benutzen, sonst flimmern sie.
+
 ## Figuren neu bauen
 
 ```sh
@@ -43,6 +45,7 @@ pip install playwright pillow && playwright install chromium
 | `python3 test/t4.py` | 90 Kämpfe KI gegen KI in der normalen Schleife, für Stabilität |
 | `python3 test/t6.py` | Umarmung, Revanche und ein ganzes Turnier per Tastendruck |
 | `python3 test/offline.py` | Offline-Vorrat: erster Besuch, Start ohne Server, Update, falsche Prüfsumme |
+| `python3 test/handy.py` | Automatik mit simulierten Handys: Schärfe, Bildtakt, Hitze, schwacher Prozessor |
 | `python3 test/blitze.py` | Misst Lichtblitze normal und im ruhigen Modus, etwa 9 Minuten |
 | `python3 test/pops.py` | Sucht Sprünge in den Bewegungen und lose Haare |
 | `python3 test/live.py` | Normale Schleife mit Menüs und Einstellungen |
@@ -68,6 +71,17 @@ Die Grundstärke (`power` in `data.js`) gilt für alle. Dazu kommt `AIK` in `fig
 
 Regeln, die Endlosschleifen verhindern: Nach Tanzen, Einfrieren und Festhalten ist man kurz immun, ebenso nach vertauschten Richtungen. Wiederholte Spezialangriffe verlieren Schaden und Wirkdauer und brauchen länger. Die KI erkennt Gefahrenzonen (`hz`), Wurzeln (`gr`) und den Strahl (`duck`) je nach Stärke. Die Werte zeigen, wie die KI spielt. Ob sich das unter Menschen genauso verteilt, müssen Menschen herausfinden.
 
+## Handys
+
+Auf Geräten mit Fingerbedienung gelten eigene Stufen (`LV` in `main.js`): Oben stehen 1,75 Bildpunkte je CSS-Pixel, unten 0,75. Statt MSAA glättet dort der letzte Bildschritt die Kanten nach dem Prinzip von FXAA, das ist bei HDR-Bildern viel billiger und sieht auf feinen Displays besser aus.
+
+- **Beim Laden** misst das Spiel, wie lange ein Bild braucht, und nimmt die schärfste Stufe unter 9 ms. Handys takten erst unter Last hoch, deshalb gibt es vor dem Herunterschalten eine Aufwärmrunde.
+- **Vor jedem Kampf** misst es noch mal. Andere Arena, warmes oder abgekühltes Gerät: Es kann eine Stufe hoch oder mehrere herunter gehen.
+- **Im Kampf** schaltet es nur herunter, wenn drei Sekunden lang weniger als 54 Bilder ankommen und das wirklich an der Grafikkarte liegt. Bremst der Prozessor, bleibt die Schärfe.
+- **Displays mit 120 Hz und mehr** zeigen gleichmäßig jedes zweite Bild. Das hält das Gerät kühl und verhindert, dass Bilder mal eine, mal zwei Runden stehen bleiben.
+
+„Leistung anzeigen" in den Einstellungen blendet Bilder pro Sekunde und Auflösung ein.
+
 ## Ruhiger Modus
 
 `fx.calm` schaltet Bildblitze, Kamerawackeln, Farbsäume, Druckwellen und das Zittern bei Treffern ab und dämpft Lichter, Ringe, Funken, Strahlen und Münzen. Auf dem Titelbild ist er immer an, damit niemand erst durch ein Gewitter zu den Einstellungen muss. Neue Effekte sollten über `fx.flash`, `fx.light`, `fx.ring` und `fx.burst` laufen, dann sind sie automatisch dabei. `test/blitze.py` misst angelehnt an WCAG 2.3.1, ist aber keine medizinische Prüfung. Größter Helligkeitssprung des ganzen Bildes: normal bis zu 17 %, im ruhigen Modus unter 3 %. Fläche mit mehr als drei Blitzen pro Sekunde: normal bis zu 18 %, im ruhigen Modus höchstens 4 %.
@@ -84,4 +98,4 @@ Jede Änderung in `site/` auf `main` landet automatisch auf GitHub Pages (`.gith
 
 - **Blender-Export:** `test/dump.py` und `tools/komplett.py` erzeugen die kompletten `.blend`-Dateien. `dump.py` passt seit dem Umbau der Haare auf die Grafikkarte nicht mehr und muss vor dem nächsten Export angepasst werden (Figur mit `raw = true` erzeugen, Haarnetz aus den Knoten berechnen). Die Dateien in `blender/` sind davon nicht betroffen.
 - **Ruhiger Modus:** Mit Menschen testen, die ihn brauchen.
-- **Browser:** Getestet in Chromium-Browsern. Firefox und Safari fehlen noch.
+- **Browser:** Getestet in Chromium-Browsern am Rechner und auf einem Android-Handy. Firefox und Safari fehlen noch.

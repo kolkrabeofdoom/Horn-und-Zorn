@@ -22,7 +22,7 @@ Danach <http://localhost:8080> öffnen. Zum Hosten kommt der Inhalt von `site` s
 
 Wer lieber doppelklickt, baut sich mit `npm install && npm run paket` eine einzelne HTML-Datei. Die landet zusammen mit einem Webserver-ZIP in `out/`.
 
-Gebraucht wird ein Browser mit WebGL 2 und eingeschalteter Hardwarebeschleunigung. Ohne Grafikkarte läuft automatisch eine Sparfassung.
+Gebraucht wird ein Browser mit WebGL 2 und eingeschalteter Hardwarebeschleunigung. Ohne Grafikkarte läuft automatisch eine Sparfassung. Auf Handys und Tablets misst das Spiel, wie viel Schärfe das Gerät flüssig schafft, und nimmt sich bei Hitze zurück. Wem es trotzdem zu warm in der Hand wird, der stellt unter Einstellungen die Grafik auf „Sparsam".
 
 ## Wer hier wem eine reinhaut
 
