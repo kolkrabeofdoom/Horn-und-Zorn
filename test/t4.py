@@ -1,5 +1,5 @@
 # Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-import sys;
+
 from run import S
 s=S(320,180,0)
 # KI gegen KI: alle Paarungen, ohne Rendern

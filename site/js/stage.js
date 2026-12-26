@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { NOISE, hornGeo, statueGeo, opt } from './unicorn.js';
+import { NOISE, hornGeo, statueGeo, opt, entsorge } from './unicorn.js';
 import { byId } from './data.js';
 import { crowd } from './crowd.js';
 
@@ -17,6 +17,7 @@ const CFG = {
 };
 export function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 
+let PM = null; // ein Umgebungslicht-Rechner fuer alle Arenen, seine Shader sollen nur einmal uebersetzt werden
 // Gemalte Kulissen werden im Ladebildschirm geholt und bleiben auf der Grafikkarte
 const BACK = {};
 export const loadBackdrop = file => BACK[file] ? Promise.resolve(BACK[file]) : new Promise(ok => new T.TextureLoader().load(`img/${file}.jpg`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.wrapS = T.MirroredRepeatWrapping; t.repeat.x = 1.7; t.offset.x = -.35; t.keep = 1; BACK[file] = t; ok(t); }, undefined, () => ok(null)));
@@ -39,7 +40,7 @@ export class Stage {
     // Umgebungslicht aus dem eigenen Himmel + Softboxen
     const es = new T.Scene(), s2 = new T.Mesh(sky.geometry, skyM); es.add(s2); const box = (x, y, z, sx, sy, col, I) => { const m = new T.Mesh(new T.PlaneGeometry(sx, sy), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(I), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
     box(-3, 6, 8, 9, 4, c.key[0], 5); box(9, 3, -3, 3, 8, c.rim[0], 7); box(-9, 3, -3, 3, 8, c.rim[0], 5); box(0, -8, 0, 20, 20, c.hemi[1], .35);
-    const pm = new T.PMREMGenerator(renderer); this.env = pm.fromScene(es, .03); scene.environment = this.env.texture; scene.environmentIntensity = c.env; pm.dispose(); es.children.forEach(o => { if (o !== s2) { o.geometry.dispose(); o.material.dispose(); } });
+    PM ??= new T.PMREMGenerator(renderer); this.env = PM.fromScene(es, .03); scene.environment = this.env.texture; scene.environmentIntensity = c.env; es.children.forEach(o => { if (o !== s2) { o.geometry.dispose(); o.material.dispose(); } });
     // Licht
     const L = this.key = new T.DirectionalLight(c.key[0], c.key[1]); L.position.set(...c.key[2]); L.castShadow = true; L.shadow.mapSize.setScalar(q >= 2 ? 2048 : 1024); Object.assign(L.shadow.camera, { left: -7, right: 7, top: 6, bottom: -2, near: 1, far: 24 }); L.shadow.bias = -.0004; L.shadow.normalBias = .022; L.shadow.radius = 4; g.add(L, L.target);
     for (const s of [-1, 1]) { const r = new T.DirectionalLight(c.rim[0], c.rim[1] * (s > 0 ? 1 : .7)); r.position.set(6 * s, 4, -6); g.add(r); }
@@ -174,5 +175,5 @@ this.backdrop(g, 'skyline', { h: 32, y: 2.2, col: [1.6, 1.5, 1.5], hide: [I] });
     if (this.motes && Math.random() < dt * 22) { const m = this.motes; fx.P.emit({ x: R(-8, 8), y: R(...m.y), z: R(-5, 2.5), n: 1, c: m.c, sp: .25, dir: [0, .18, 0], life: 4, size: m.s || .075, shape: m.sh, drag: .999, a: .7 }); }
     if (this.fires) for (const [x, y, z] of this.fires) if (Math.random() < dt * 70) { fx.P.emit({ x, y, z, n: 1, c: ['#ff7a1a', '#ffb03a', '#ff3a10'], jit: .24, sp: .3, dir: [0, 2.1, 0], life: .75, size: .5, grow: -.8, a: .55 }); if (Math.random() < .12) fx.P.emit({ x, y: y + .4, z, n: 1, c: '#ffb050', sp: .8, dir: [0, 2.6, 0], life: 1.6, size: .05 }); }
   }
-  dispose() { this.dead = true; this.scene.remove(this.g); this.env.dispose(); this.refl?.dispose(); this.g.traverse(o => { if (o.geometry && o.geometry !== undefined && !o.geometry.attributes.aReg) o.geometry.dispose(); if (o.material) { for (const k of ['map', 'emissiveMap']) if (!o.material[k]?.keep) o.material[k]?.dispose?.(); o.material.dispose(); } if (o.shadow?.map) o.shadow.map.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
+  dispose() { this.dead = true; this.scene.remove(this.g); this.env.dispose(); this.refl?.getRenderTarget().dispose(); this.g.traverse(o => { if (o.geometry && o.geometry !== undefined && !o.geometry.attributes.aReg) o.geometry.dispose(); if (o.material) { for (const k of ['map', 'emissiveMap']) if (!o.material[k]?.keep) o.material[k]?.dispose?.(); entsorge(o.material); } if (o.shadow?.map) o.shadow.map.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
 }

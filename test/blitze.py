@@ -21,11 +21,11 @@ for(const id of ids){await __g.startMatch(F.find(f=>f.id===id),F[(F.findIndex(f=
 def job(a):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':384,'height':216});g.set_default_timeout(0);g.add_init_script('window.__man=1');g.on('pageerror',lambda e:print('ERR',e))
+        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(bypass_csp=True,viewport={'width':384,'height':216});g.set_default_timeout(0);g.add_init_script('window.__man=1');g.on('pageerror',lambda e:print('ERR',e))
         g.goto('http://localhost:8133/index.html?test&q=0');g.wait_for_function('window.__ok');r=g.evaluate(JS,a);b.close();return r
 if __name__=='__main__':
     ar=sys.argv[1] if len(sys.argv)>1 else 'klippe';K=(sys.argv[2] if len(sys.argv)>2 else 'kropotkina,fabulosa,foucorn,mooswilda,huf9000,ruediger').split(',');nr=len(sys.argv)>3;h=(len(K)+1)//2
-    srv=subprocess.Popen(['python3','-m','http.server','8133','-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6)
+    srv=subprocess.Popen(['python3','-m','http.server','--bind','127.0.0.1','8133','-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6)
     try:
         with Pool(2) as P: R=P.map(job,[[k,c,ar] for c in ((True,) if nr else (False,True)) for k in (K[:h],K[h:])],chunksize=1)
     finally: srv.kill()

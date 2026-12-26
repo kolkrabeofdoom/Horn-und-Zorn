@@ -8,4 +8,4 @@ for a,b in [(0,1),(2,3),(4,5)]:
     s.ev("(()=>{const G=__g.G;G.phase='fight';G.f[0].x=-.75;G.f[1].x=.75;G.cam={x:0,y:1.35,d:3.9}})()");s.step(150);s.shot('/tmp/q.png');ims.append(Image.open('/tmp/q.png').convert('RGB'))
 W=Image.new('RGB',(1000,760*3))
 for i,m in enumerate(ims): W.paste(m,(0,760*i))
-W.save(out,quality=88);print(s.err[1:4]);s.close()
+W.save(out,quality=88);print(s.err[:3]);s.close()

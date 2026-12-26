@@ -1,3 +1,0 @@
-# Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-cd "$(dirname "$0")/../.."; python3 tools/kropotkina.py out 2>&1 | grep -E 'FERTIG|Error|error|line' ; cp out/kropotkina.glb site/models/
-for a in "id=kropotkina&rig=1&z=5 k2 700 700" "id=kropotkina&rig=1&z=2.4&ty=1.85&cy=1.9&tx=.25&cx=.5 k3 700 700" "id=kropotkina&rig=1&z=-4.6 k4 700 700" "id=kropotkina&rig=1&z=2&ty=1.4&cy=1.5&tx=.05&cx=1.6 k5 700 700"; do set -- $a; python3 test/shot.py "test/figur.html?$1" /tmp/$2.png $3 $4; done; montage /tmp/k2.png /tmp/k3.png /tmp/k4.png /tmp/k5.png -tile 2x -geometry +3+3 /tmp/kk.png

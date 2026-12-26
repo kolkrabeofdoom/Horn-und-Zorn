@@ -19,11 +19,11 @@ def job(a):
     from playwright.sync_api import sync_playwright
     n,lvl,port=a
     with sync_playwright() as p:
-        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':320,'height':180});g.set_default_timeout(0);g.add_init_script('window.__man=1')
+        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(bypass_csp=True,viewport={'width':320,'height':180});g.set_default_timeout(0);g.add_init_script('window.__man=1')
         g.goto(f'http://localhost:{port}/index.html?test&q=0');g.wait_for_function('window.__ok');r=g.evaluate(JS,[n,lvl]);b.close();return r
 if __name__=='__main__':
     n=int(sys.argv[1]) if len(sys.argv)>1 else 20;L=[int(x) for x in (sys.argv[2] if len(sys.argv)>2 else '1').split(',')];W=int(sys.argv[3]) if len(sys.argv)>3 else 2;port=8131
-    srv=subprocess.Popen(['python3','-m','http.server',str(port),'-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6);t0=time.time()
+    srv=subprocess.Popen(['python3','-m','http.server','--bind','127.0.0.1',str(port),'-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6);t0=time.time()
     try:
         jobs=[(max(2,2*round(n/len(L)/W/2)),l,port) for l in L for _ in range(W)]
         with Pool(W) as P: R=P.map(job,jobs,chunksize=1)

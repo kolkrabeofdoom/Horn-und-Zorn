@@ -12,6 +12,9 @@ const v3 = (x = 0, y = 0, z = 0) => VP[vi = (vi + 1) & 511].set(x, y, z), vc = v
 export const opt = { lite: false }; // lite: einfache Materialien fuer Rechner ohne Grafikbeschleunigung
 const PHYS_ONLY = ['sheen', 'sheenRoughness', 'sheenColor', 'clearcoat', 'clearcoatRoughness', 'iridescence', 'iridescenceIOR'];
 const physical = o => { if (!opt.lite) return new THREE.MeshPhysicalMaterial(o); const k = { ...o }; for (const n of PHYS_ONLY) delete k[n]; return new THREE.MeshStandardMaterial(k); };
+// three.js vergisst einen eigenen Shader, sobald das letzte Material damit entsorgt ist, und uebersetzt ihn beim naechsten Mal neu: ein Ruckler mitten im Regenbogen. Deshalb bleibt von jedem Muster eins liegen
+const MUSTER = new Map();
+export function entsorge(m) { if (!m) return; if (m.isShaderMaterial) { const k = m.vertexShader + m.fragmentShader, x = MUSTER.get(k); if (!x) MUSTER.set(k, m); if (!x || x === m) return; } m.dispose(); }
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
@@ -23,7 +26,6 @@ export const BIND = {
 };
 for (const k of Object.keys(BIND)) if (k.endsWith('R')) BIND[k.slice(0, -1) + 'L'] = [BIND[k][0], BIND[k][1], -BIND[k][2]];
 export const BONES = Object.keys(BIND);
-const HOOF = [.0, .05, .165];
 
 function bodyPrims(f) {
   const m = f.bulk, P = [];
@@ -277,7 +279,7 @@ export function hornGeo(len = .52, r = .042, tw = 5) {
 }
 const HOOFG = new THREE.LatheGeometry([[0, 0], [.074, 0], [.082, .012], [.078, .05], [.066, .098], [.05, .115], [0, .118]].map(p => new THREE.Vector2(...p)), 28);
 
-const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _m = new THREE.Matrix4(), _q = Q(), _q2 = Q();
+const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = Q();
 function basisQ(dir, pole, out) { // Basis aus Richtung + Polvektor
   _a.copy(dir).normalize(); _b.crossVectors(_a, pole).normalize(); _c.crossVectors(_b, _a); _m.makeBasis(_a, _c, _b); return out.setFromRotationMatrix(_m);
 }
@@ -300,7 +302,7 @@ export class Unicorn {
     const list = [...(rig ? rig.names : BONES), 'lidR', 'lidL'].map(b => { const o = new THREE.Bone(); o.position.set(...bind[b]); this.bones[b] = o; this.pivot.add(o); return o; });
     this.pivot.add(mesh); this.group.updateMatrixWorld(true); this.skel = new THREE.Skeleton(list); this.list = list; mesh.bind(this.skel, new THREE.Matrix4());
     const std = (o) => patchFx(phys(o), this.U);
-    const add = (bone, g, mat, p, dir, up) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; m.position.set(p[0] - bind[bone][0], p[1] - bind[bone][1], p[2] - bind[bone][2]); if (dir) m.quaternion.setFromUnitVectors(V(0, 1, 0), V(...dir).normalize()); this.bones[bone].add(m); return m; };
+    const add = (bone, g, mat, p, dir) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; m.position.set(p[0] - bind[bone][0], p[1] - bind[bone][1], p[2] - bind[bone][2]); if (dir) m.quaternion.setFromUnitVectors(V(0, 1, 0), V(...dir).normalize()); this.bones[bone].add(m); return m; };
     // Horn
     this.hornMat = std({ color: hue(f.horn), emissive: hue(f.horn), emissiveIntensity: .55, roughness: .16, metalness: .25, iridescence: 1, iridescenceIOR: 1.7, clearcoat: 1 });
     this.horn = add('head', hornGeo(), this.hornMat, [.215, 2.005, 0], [.60, .80, 0]);
@@ -359,7 +361,7 @@ export class Unicorn {
     if (f.id === 'foucorn') {
       const g = std({ color: '#191420', roughness: .2, metalness: .7 }), gl = new T.MeshPhysicalMaterial({ color: '#dfe8ff', transparent: true, opacity: .22, roughness: .02, metalness: .2, envMapIntensity: 2.5 });
       for (const s of [1, -1]) { const r = add('head', new T.TorusGeometry(.062, .0075, 10, 36), g, [.283, 1.95, .098 * s]); r.rotation.y = s > 0 ? .55 : Math.PI - .55; const q = new T.Mesh(new T.CircleGeometry(.06, 28), gl); r.add(q);
-        const b = add('head', new T.CylinderGeometry(.005, .005, .15), g, [.165, 1.968, .115 * s], [-1, .1, -.18 * s]); }
+        add('head', new T.CylinderGeometry(.005, .005, .15), g, [.165, 1.968, .115 * s], [-1, .1, -.18 * s]); }
       add('head', new T.CylinderGeometry(.006, .006, .1), g, [.318, 1.962, 0], [0, 0, 1]);
     }
     if (f.id === 'ruediger') {
@@ -531,4 +533,4 @@ export class Unicorn {
 export function statueGeo(f) { const g = buildBody(f), rg = g.userData.rng; if (!rg) return g; const G = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) G.setAttribute(n, g.attributes[n]); G.setIndex(new THREE.BufferAttribute(g.index.array.slice(rg.mid[0], rg.mid[0] + rg.mid[1]), 1)); G.setAttribute('aReg', g.attributes.aReg); return G; }
 const pool = new Map();
 export function getUnicorn(f, scene, alt) { const k = f.id + (alt ? '2' : ''), L = pool.get(k) || []; pool.set(k, L); const u = L.pop() || new Unicorn(f, scene, alt); u.key = k; u.scene = scene; scene.add(u.group, u.hair); u.show(true); u.hairReset = true; return u; }
-export function freeUnicorn(u) { u.scene.remove(u.group, u.hair); pool.get(u.key).push(u); }
+export function freeUnicorn(u) { const L = pool.get(u.key); u.scene.remove(u.group, u.hair); if (!L.includes(u)) L.push(u); }

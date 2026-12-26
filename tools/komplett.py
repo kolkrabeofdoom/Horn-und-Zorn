@@ -45,6 +45,6 @@ rig.animation_data.action = bpy.data.actions['Tritt 1']; keys.animation_data.act
 cam = bpy.data.objects.new('Kamera', bpy.data.cameras.new('Kamera')); cam.location = (1.6, -5.2, 1.5); cam.rotation_euler = (1.53, 0, .30); cam.data.lens = 55; sc.collection.objects.link(cam); sc.camera = cam
 for n, l, e, c, z in (('Hauptlicht', (3, -4, 4), 450, (1, .95, .9), 2), ('Kante rot', (-3, 3, 3), 600, (1, .15, .2), 2), ('Aufheller', (-3, -4, 1.5), 120, (.5, .6, 1), 3)): L = bpy.data.lights.new(n, 'AREA'); L.energy = e; L.color = c; L.size = z; q = bpy.data.objects.new(n, L); q.location = l; q.rotation_euler = (Vector((0, 0, 1.2)) - Vector(l)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(q)
 w = bpy.data.worlds.new('Welt'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.03, .015, .05, 1)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{D}/blend/{body.name}.blend'), compress=True)
+os.makedirs(f'{D}/blend', exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{D}/blend/{body.name}.blend'), compress=True)
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 16; sc.cycles.use_denoising = False; sc.render.resolution_x = 560; sc.render.resolution_y = 640; sc.frame_set(11); sc.render.filepath = os.path.abspath(f'{D}/vorschau_{ID}.png'); bpy.ops.render.render(write_still=True)
 print('FERTIG', len(d['acts']), 'Actions,', os.path.getsize(f'{D}/blend/{body.name}.blend') // 1024, 'KB')

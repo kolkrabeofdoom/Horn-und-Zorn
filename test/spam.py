@@ -13,11 +13,11 @@ for(const a of ids)for(const mv of ['P','K','H','dK','dH','T','aH','n','f','d'])
 def job(a):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':320,'height':180});g.set_default_timeout(0);g.add_init_script('window.__man=1');g.on('pageerror',lambda e:print('ERR',e))
+        b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(bypass_csp=True,viewport={'width':320,'height':180});g.set_default_timeout(0);g.add_init_script('window.__man=1');g.on('pageerror',lambda e:print('ERR',e))
         g.goto('http://localhost:8132/index.html?test&q=0');g.wait_for_function('window.__ok');r=g.evaluate(JS,a);b.close();return r
 if __name__=='__main__':
     n=int(sys.argv[1]) if len(sys.argv)>1 else 6;l=int(sys.argv[2]) if len(sys.argv)>2 else 1;W=int(sys.argv[3]) if len(sys.argv)>3 else 2
-    srv=subprocess.Popen(['python3','-m','http.server','8132','-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6)
+    srv=subprocess.Popen(['python3','-m','http.server','--bind','127.0.0.1','8132','-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6)
     try:
         with Pool(W) as P: R=P.map(job,[[n,l,list(range(i,6,W))] for i in range(W)],chunksize=1)
     finally: srv.kill()

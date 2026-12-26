@@ -1,5 +1,5 @@
 # Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-import sys;
+
 from run import S
 s=S(1280,720,2);g=s.g;g.add_style_tag(content='.x{}')
 s.ev("__g.setMode('duel');__g.startMatch(__g.FIGHTERS[0],__g.FIGHTERS[5],'strasse')");g.wait_for_function("__g.screen=='fight'",timeout=90000);s.step(125,False)

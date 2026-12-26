@@ -13,12 +13,12 @@ Object.defineProperty(window,'__g',{get:()=>G,set(v){G=v;v.fx.render=()=>{S.n++;
 const Q=[];window.requestAnimationFrame=f=>Q.push(f);S.lauf=(hz,sek)=>{const T=1000/hz,L=[];let t=S.t||1e5,frei=0;const ende=t+sek*1000;while(t<ende){t+=T;if(frei>t+T)continue;const q=Q.splice(0);S.fertig=0;for(const f of q)f(t+(Math.random()-.5)*.4);if(S.fertig){L.push(t);offen=0;frei=Math.max(frei,t)+Math.max(S.kosten(),S.cpu||0)}}S.t=t;const d=L.slice(1).map((x,i)=>x-L[i]);const m=d.reduce((a,b)=>a+b,0)/d.length;return {fps:+(1000/m).toFixed(1),ungleich:+(100*d.filter(x=>Math.abs(x-m)>T*.4).length/d.length).toFixed(1),stufe:G.lv,px:document.querySelector('#c').width+'x'+document.querySelector('#c').height}}})();"""
 FEHLER=[]
 def pruef(n,ok,t=''): print(' ok   ' if ok else 'FEHLER',n,t);ok or FEHLER.append(n)
-srv=subprocess.Popen(['python3','-m','http.server',str(PORT),'-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.5)
+srv=subprocess.Popen(['python3','-m','http.server','--bind','127.0.0.1',str(PORT),'-d',ROOT+'/site'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.5)
 try:
     with sync_playwright() as p:
         b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'])
         def geraet(basis,mp,kalt=0,w=997,h=448,d=2.25):
-            c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=d,has_touch=True,is_mobile=True);g=c.new_page();g.err=[];g.on('pageerror',lambda e:g.err.append(str(e)[:300]));g.add_init_script(INIT%('{basis:%s,mp:%s,kalt:%s}'%(basis,mp,kalt)))
+            c=b.new_context(bypass_csp=True,viewport={'width':w,'height':h},device_scale_factor=d,has_touch=True,is_mobile=True);g=c.new_page();g.err=[];g.on('pageerror',lambda e:g.err.append(str(e)[:300]));g.add_init_script(INIT%('{basis:%s,mp:%s,kalt:%s}'%(basis,mp,kalt)))
             g.goto(f'http://localhost:{PORT}/index.html?test');g.wait_for_function('window.__ok',timeout=240000,polling=200);return g
         st=lambda g:g.evaluate("[__g.lv,document.querySelector('#c').width,__sim.kosten()]")
         print('Schaerfe beim Laden (Pixel 8 Pro, 997 x 448 bei 2,25)')

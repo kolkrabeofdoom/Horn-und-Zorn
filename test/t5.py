@@ -1,5 +1,5 @@
 # Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-import sys;
+
 from run import S
 import time
 s=S(1280,720,1);g=s.g
@@ -9,7 +9,7 @@ g.click('#grid button:nth-child(4)');s.step(5,False);g.click('#grid button:nth-c
 g.click('#stg button:nth-child(5)');g.click('#go');time.sleep(.02);s.shot('/tmp/u_vs.png')
 g.wait_for_function("__g.screen=='fight'",timeout=60000);s.step(130,False)
 # echte Tasten
-s.ev("__g.G.f[1].x=0.2;__g.G.f[0].x=-.8;__g.G.f[1].hp=1000");import itertools
+s.ev("__g.G.f[1].x=0.2;__g.G.f[0].x=-.8;__g.G.f[1].hp=1000");
 for k in ['j','j','k','k','u']:
     g.keyboard.down(k);s.step(1,False);g.keyboard.up(k);s.step(9,False)
 print('combo',s.ev("[__g.G.f[0].combo,__g.G.f[0].maxCombo,__g.G.f[1].hp]"))

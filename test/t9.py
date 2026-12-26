@@ -1,5 +1,5 @@
 # Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-import sys,subprocess;
+import subprocess;
 from run import S
 s=S(520,380,1);s.ev("document.querySelector('#hud').style.display='none'");out=[]
 for i,st in enumerate(['strasse','klippe','server','wald','server','vorstand']):

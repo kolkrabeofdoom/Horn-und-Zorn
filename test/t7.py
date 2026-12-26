@@ -1,5 +1,5 @@
 # Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-import sys;
+
 from run import S
 import time
 s=S(640,360,0);g=s.g;g.keyboard.press('Shift');time.sleep(3);print(s.ev("__g.au.nowPlaying()"))

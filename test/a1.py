@@ -26,4 +26,4 @@ for n in sys.argv[1:]:
     c=4;W=Image.new('RGB',(450*c,307*((len(fr)+c-1)//c)))
     for i,f in enumerate(fr): W.paste(f,((i%c)*450,(i//c)*307))
     W.save(f'/tmp/a_{n}.jpg',quality=85);print(n,len(fr))
-print(s.err[1:4]);s.close()
+print(s.err[:3]);s.close()

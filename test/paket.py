@@ -4,11 +4,11 @@ import time,subprocess,shutil,zipfile,os
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T='/tmp/hornzorn';shutil.rmtree(T,ignore_errors=True);zipfile.ZipFile(ROOT+'/out/horn-und-zorn-webserver.zip').extractall(T+'/unter');shutil.copy(ROOT+'/out/Horn-und-Zorn.html',T)
-srv=subprocess.Popen(['python3','-m','http.server','8126','-d','/tmp/hornzorn'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.5)
+srv=subprocess.Popen(['python3','-m','http.server','--bind','127.0.0.1','8126','-d','/tmp/hornzorn'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.5)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
     for n,u in [('server','http://localhost:8126/unter/horn-und-zorn/'),('datei','file:///tmp/hornzorn/Horn-und-Zorn.html')]:
-        c=b.new_context(viewport={'width':1100,'height':620});g=c.new_page();err=[];ext=[]
+        c=b.new_context(bypass_csp=True,viewport={'width':1100,'height':620});g=c.new_page();err=[];ext=[]
         def rt(r):
             q=r.request.url
             if q.startswith(('http://localhost:8126','file:','blob:','data:')): r.continue_()

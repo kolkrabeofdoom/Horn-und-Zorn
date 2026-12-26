@@ -1,14 +1,14 @@
 {
   "name": "horn-und-zorn",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "3D-Prügelspiel mit Einhörnern für den Browser",
   "license": "AGPL-3.0-or-later",
   "repository": "github:kolkrabeofdoom/Horn-und-Zorn",
   "scripts": {
-    "start": "python3 -m http.server 8080 -d site",
+    "start": "python3 -m http.server 8080 -d site --bind 127.0.0.1",
     "paket": "python3 tools/paket.py",
-    "test": "python3 tools/sw.py --pruefen && python3 test/t1.py && python3 test/perf.py"
+    "test": "python3 tools/sw.py --pruefen && python3 test/t1.py && python3 test/regeln.py && python3 test/menue.py && python3 test/perf.py"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -98,7 +98,6 @@ export const FIGHTERS = [
   fur: '#dfe6ee', light: '#59636f', cA: '#2a313b', cB: '#39434f', cG: '#27e6ff', glow: 3.0, metal: .85, rough: .3,
   patA: 8, patB: 8, hoof: '#101418', horn: '#6ff4ff', eye: '#27e6ff', visor: true, mane: 'zopf', maneC: ['#f01fae', '#ff3d86'], tailC: ['#f01fae', '#ff3d86'],
   paint(x, y, z, b) {
-    const joints = [[0, 1.17, 0, .12]];
     let a = torso(b) ? .075 - abs(y - 1.17) : -1;
     if (b === 'neck') a = .10 - abs(y - 1.70);
     if (/^(ua|fa)/.test(b)) a = max(.045 - abs(y - 1.27), .03 - abs(y - 1.46));

@@ -1,7 +1,7 @@
 // Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom. SPDX-License-Identifier: AGPL-3.0-or-later
-// Alles synthetisch: Musik, Treffer, Wiehern, Ansagen
-let A, master, mus, sfx, rev, nb, cur = null, timer = 0, voice = null;
-export const S = { music: .5, fx: .9, speech: true };
+// Musik aus Dateien (faellt eine aus, spielt ein kleiner Sequencer), erzeugte Geraeusche, Ansager
+let A, master, mus, sfx, rev, nb, cur = null, timer = 0;
+export const S = { music: .5, fx: .9, speech: true, vorrat: 3 }; // vorrat: so viele Stuecke bleiben entpackt im Speicher, je etwa 50 MB
 export function init() {
   if (A) { A.resume?.(); return; }
   try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -11,6 +11,8 @@ export function init() {
   const ir = A.createBuffer(2, A.sampleRate * 1.8, A.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 3; }
   rev = A.createConvolver(); rev.buffer = ir; const rg = A.createGain(); rg.gain.value = .32; rev.connect(rg).connect(master); if (want) start(want);
 }
+// Seite im Hintergrund: Ruhe. Beim Zurueckkommen geht es an derselben Stelle weiter
+export function ruhe(an) { if (!an) { A?.resume(); return; } A?.suspend(); try { speechSynthesis.cancel(); } catch { } }
 export function levels() { if (!A) return; mus.gain.value = S.music * .55; sfx.gain.value = S.fx; }
 const env = (g, t, a, p, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, p), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
 function osc(type, f0, f1, dur, vol, o = {}) { if (!A) return; const t = (o.t ?? A.currentTime) + (o.dl || 0), q = A.createOscillator(), g = A.createGain(); q.type = type; q.frequency.setValueAtTime(f0, t); if (f1) q.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || .004, vol, dur); let n = q; if (o.lp) { const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lp1) f.frequency.exponentialRampToValueAtTime(o.lp1, t + dur); f.Q.value = o.q || 1; n.connect(f); n = f; } n.connect(g); g.connect(o.out || sfx); if (o.rv) g.connect(rev); q.start(t); q.stop(t + dur + .1); }
@@ -47,7 +49,7 @@ const bufs = new Map(); let want = null, play = null, lowF = null, dim = false;
 function load(id) {
   if (bufs.has(id)) { const p = bufs.get(id); bufs.delete(id); bufs.set(id, p); return p; }
   const p = fetch(`music/${id}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => A.decodeAudioData(b)); p.catch(() => bufs.delete(id)); bufs.set(id, p);
-  while (bufs.size > 3) bufs.delete(bufs.keys().next().value); return p;
+  while (bufs.size > S.vorrat) bufs.delete(bufs.keys().next().value); return p;
 }
 function fade(T = .9) { if (!play) return; const { s, g } = play, t = A.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + T); s.stop(t + T + .05); play = null; }
 export function music(id) { want = id; if (!A) return; if (play?.id === id || cur?.id === id) return; start(id); }
@@ -75,6 +77,11 @@ function step() {
     cur.i++; cur.t += sec;
   }
 }
+// ---- Ansager ----
+// Nur Stimmen, die auf dem Geraet liegen: Manche Browser schicken den Text sonst an fremde Server. Gibt es keine deutsche, bleibt der Ansager stumm
+let voice = null; const TTS = 'speechSynthesis' in window ? speechSynthesis : null;
+const suche = () => { const v = TTS.getVoices().filter(v => v.localService && /^de([-_]|$)/i.test(v.lang)); voice = v.find(x => /\bmale|hans|stefan|conrad|markus|yannick/i.test(x.name)) || v[0] || null; };
+if (TTS) { suche(); TTS.addEventListener?.('voiceschanged', suche); }
 export function say(t, rate = .92, pitch = .25) {
-  if (!S.speech || !('speechSynthesis' in window)) return; try { if (!voice) { const v = speechSynthesis.getVoices().filter(v => v.lang.startsWith('de')); voice = v.find(x => /male|hans|stefan|conrad|markus|yannick/i.test(x.name)) || v[0] || null; } const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; if (voice) u.voice = voice; u.rate = rate; u.pitch = pitch; u.volume = Math.min(1, S.fx); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { }
+  if (!S.speech || !TTS) return; try { if (!voice) suche(); if (!voice) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.voice = voice; u.rate = rate; u.pitch = pitch; u.volume = Math.min(1, S.fx); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { }
 }

@@ -192,7 +192,7 @@ def surface_nets(d):
             b = tuple(v + (i == ax) for i, v in enumerate(a)); m = (g[a] < 0) != (g[b] < 0); t = np.where(m, g[a] / np.where(m, g[a] - g[b], 1), 0); e = np.array(a, float)[None].repeat(len(cell), 0); e[:, ax] = t; acc += e * m[:, None]; num += m
     P = cell + acc / num[:, None]; Q = []
     for ax in range(3):
-        u, v = (ax + 1) % 3, (ax + 2) % 3; A = np.moveaxis(S, ax, 0); e = np.argwhere(A[:-1] != A[1:]); inside = A[:-1][tuple(e.T)]; r = np.zeros_like(e); o = [i for i in range(3) if i != ax]; r[:, ax] = e[:, 0]; r[:, o[0]] = e[:, 1]; r[:, o[1]] = e[:, 2]
+        u, v = (ax + 1) % 3, (ax + 2) % 3; A = np.moveaxis(S, ax, 0); e = np.argwhere(A[:-1] != A[1:]); r = np.zeros_like(e); o = [i for i in range(3) if i != ax]; r[:, ax] = e[:, 0]; r[:, o[0]] = e[:, 1]; r[:, o[1]] = e[:, 2]
         r = r[(r[:, u] > 0) & (r[:, v] > 0) & (r < np.array(cnt.shape)).all(1)]; ins = S[tuple(r.T)]
         def cid(du, dv): w = r.copy(); w[:, u] -= du; w[:, v] -= dv; return ix[tuple(w.T)]
         f = np.stack([cid(1, 1), cid(0, 1), cid(0, 0), cid(1, 0)], 1); f[~ins] = f[~ins][:, ::-1]; Q.append(f[(f >= 0).all(1)])

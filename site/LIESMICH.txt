@@ -4,13 +4,17 @@ Alles hier sind statische Dateien. Kein PHP, kein Node, keine Datenbank, kein In
 Den Ordner so, wie er ist, auf einen beliebigen Webserver legen, gern auch in ein Unterverzeichnis.
 
 Schnell ausprobieren (im Ordner, in dem diese Datei liegt):
-  Python:  python -m http.server 8080
-  Docker:  docker run --rm -p 8080:80 -v "$PWD:/usr/share/nginx/html:ro" nginx
+  Python:  python -m http.server 8080 --bind 127.0.0.1
+  Docker:  docker run --rm -p 127.0.0.1:8080:80 -v "$PWD:/usr/share/nginx/html:ro" nginx
   Danach:  http://localhost:8080
+  Ohne die 127.0.0.1 erreicht das ganze Heimnetz den Server, praktisch fuers Handy auf dem Sofa.
 
 Hinweise
 - index.html direkt per Doppelklick klappt nicht, Browser sperren dabei Module und Modelldateien.
-  Dafuer gibt es die Einzeldatei Horn-und-Zorn.html.
+  Dafuer gibt es die Einzeldatei Horn-und-Zorn.html:
+  https://github.com/kolkrabeofdoom/Horn-und-Zorn/releases/latest
+- Die Seite verbietet dem Browser per Content-Security-Policy alles, was nicht von diesem Server kommt.
+  Wer fremde Skripte einbaut (Statistik, Kommentare), muss die Regel in index.html anpassen. Schoener ist es ohne.
 - .js muss als text/javascript ausgeliefert werden (bei allen ueblichen Servern Standard).
 - IIS: web.config liegt bei, sie schaltet .glb und .webmanifest frei.
 - Ueber HTTPS laesst sich das Spiel als App installieren und startet nach dem ersten Laden auch ohne Netz.
@@ -20,6 +24,7 @@ Hinweise
 Lizenzen (Texte im Ordner lizenzen)
 - Programm: GNU AGPL 3.0 oder neuer. Weitergeben und veraendern erlaubt, solange der Quellcode offen bleibt.
   Wer eine veraenderte Fassung auf einen Server stellt, muss den Spielenden deren Quellcode anbieten.
+  Der Link dafuer steht in den Einstellungen ("Quellcode und Lizenzen", js/main.js) und muss dann auf den eigenen zeigen.
 - Bilder, Musik und 3D-Figuren: CC BY-NC-SA 4.0. Namensnennung, nicht kommerziell, gleiche Lizenz.
 - Fremde Teile: three.js und meshoptimizer (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
 - Quellcode: https://github.com/kolkrabeofdoom/Horn-und-Zorn

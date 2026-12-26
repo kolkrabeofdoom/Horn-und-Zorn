@@ -1,17 +1,15 @@
 # Stellt den Ordner site/ als Webseite bereit: https://kolkrabeofdoom.github.io/Horn-und-Zorn/
 # Einmalig noetig: Settings > Pages > Source > GitHub Actions
+# Die Bausteine von GitHub sind auf eine genaue Fassung festgelegt (Pruefsumme), damit niemand unbemerkt anderen Code unterschieben kann
 name: Spiel online stellen
 
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths: ['site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
@@ -19,28 +17,38 @@ concurrency:
 
 jobs:
   bauen:
+    name: Paket schnüren
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # nur lesen
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: python3 tools/sw.py # Dateiliste fuer den Offline-Vorrat
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: site
 
   # Eigener Schritt, damit bei Stoerungen auf GitHub ein neuer Versuch reicht. Den ersten macht der Ablauf selbst, danach hilft "Re-run failed jobs"
   hochladen:
+    name: Hochladen
     needs: bauen
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      pages: write # die Seite ersetzen
+      id-token: write # sich dafuer gegenueber GitHub Pages ausweisen
     environment:
       name: github-pages
       url: ${{ steps.erst.outputs.page_url || steps.noch.outputs.page_url }}
     steps:
       - id: erst
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         continue-on-error: true
       - if: steps.erst.outcome == 'failure'
         run: sleep 45
       - id: noch
         if: steps.erst.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

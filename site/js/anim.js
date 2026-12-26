@@ -29,7 +29,6 @@ export const POSE = {
   hug: mk({ hip: [.06, .93, 0], hr: [-.25, .05, 0], ch: [0, .16, 0], hd: [.35, .30, .2], hR: [.46, .10, .10], hL: [.46, .02, -.12], fR: [-.18, 0, .16], fL: [.16, 0, -.14] }),
   held: mk({ hip: [0, .95, 0], ch: [0, -.2, 0], hd: [.2, -.4, 0], hR: [.2, .3, .3], hL: [.25, .3, -.3], fR: [.0, .15, .15], fL: [.15, .25, -.1], jaw: 1, pR: .3, pL: .2 }),
 };
-const K = [[...S.hip]];
 const jabW = mk({ ch: [.1, .1, 0], hL: [.18, .18, -.08] });
 const FKEYS = Object.keys(S);
 export const clonePose = p => { const o = {}; for (const k of FKEYS) o[k] = Array.isArray(p[k]) ? [...p[k]] : p[k]; return o; };
@@ -59,7 +58,7 @@ export function walkPose(o, ph, dir, b = S) {
   for (let i = 0; i < 2; i++) { let u = ph + i * .5; u -= Math.floor(u); const f = i ? o.fL : o.fR; let x, y = 0, p = 0; if (u < st) { const q = u / st; x = A - 2 * A * q; p = fw ? Math.max(0, q - .7) * 1.9 : 0; y = p * .05; } else { const q = (u - st) / (1 - st), e = q * q * (3 - 2 * q); x = -A + 2 * A * e; y = Math.sin(q * Math.PI) ** 1.2 * hi + (fw ? .03 * (1 - q) : 0); p = fw ? .57 * (1 - q) + Math.sin(q * Math.PI) * .75 - .22 * q * q : Math.sin(q * Math.PI) * .35; } f[0] = x * dir + (i ? .035 : -.035); f[1] = y; f[2] = i ? -.13 : .16; o[i ? 'pL' : 'pR'] = p; }
   const bob = -Math.cos((ph - st / 2) * 12.566), w = c1 * dir; o.hip[1] += -.03 + bob * .022; o.hip[2] += s1 * .018; o.hr[0] += w * .15; o.hr[2] += s1 * .05; o.ch[0] -= w * .20; o.ch[1] += fw ? .10 : -.04; o.ch[2] -= s1 * .04; o.hd[0] += w * .06; o.hd[1] += bob * .03; o.hR[0] -= w * .07; o.hL[0] += w * .07; o.hR[1] -= bob * .014; o.hL[1] -= bob * .014; return o;
 }
-export function dancePose(o, t, st = 0) { const b = t * .17, s = Math.sin(b), c = Math.cos(b * .5), u = Math.sin(b * .5) > 0; lerpTo(o, S, S, 0); o.hip = [s * .09, .86 + Math.abs(Math.cos(b)) * .08, s * .06]; o.hr = [-.9 + s * .35, .05, s * .22]; o.ch = [-s * .5, -.05, -s * .2]; o.hd = [s * .3, Math.abs(s) * .3 - .15, s * .2]; o.hR = u ? [.2, .78, .32] : [.18, -.28, .4]; o.hL = u ? [.12, -.25, -.4] : [.3, .78, -.25]; o.fR[1] = Math.max(0, s) * .16; o.fL[1] = Math.max(0, -s) * .16; o.jaw = .5 + .4 * s; return o; }
+export function dancePose(o, t) { const b = t * .17, s = Math.sin(b), u = Math.sin(b * .5) > 0; lerpTo(o, S, S, 0); o.hip = [s * .09, .86 + Math.abs(Math.cos(b)) * .08, s * .06]; o.hr = [-.9 + s * .35, .05, s * .22]; o.ch = [-s * .5, -.05, -s * .2]; o.hd = [s * .3, Math.abs(s) * .3 - .15, s * .2]; o.hR = u ? [.2, .78, .32] : [.18, -.28, .4]; o.hL = u ? [.12, -.25, -.4] : [.3, .78, -.25]; o.fR[1] = Math.max(0, s) * .16; o.fL[1] = Math.max(0, -s) * .16; o.jaw = .5 + .4 * s; return o; }
 
 // Eigene Bewegungen fuer Figuren mit Blender-Rig (Ausholen, Schnappen, Nachschwingen). Trefferdaten bleiben in MV.
 const PK = mk({ hip: [-.02, .885, 0], hr: [-.60, .10, 0], ch: [-.14, .16, .03], hd: [-.02, .06, .04], hR: [.24, .06, .22], hL: [.40, .20, -.12], fR: [-.31, 0, .21], fL: [.29, 0, -.15], pR: .22, tR: .4, tL: -.3 });

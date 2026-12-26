@@ -2,15 +2,18 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Der Browser verbietet dem Spiel damit selbst jede Verbindung nach draussen. Die Pruefsummen traegt tools/sw.py ein -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-QRLt4Ds1p++ig8QYHenLwuUQhE+13wv9NA09X2MnUpI=' 'sha256-ICxmuMZeUTIkt9aNA5cJJcwSmlAmkD+SUYcRu9L8sHg='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <!-- Horn & Zorn, Copyright (C) 2026 kolkrabeofdoom
      Programm: GNU Affero General Public License 3.0 oder neuer (SPDX-License-Identifier: AGPL-3.0-or-later)
      Bilder, Musik und 3D-Figuren: Creative Commons BY-NC-SA 4.0 (nicht kommerziell, Weitergabe unter gleichen Bedingungen)
      Quellcode und Lizenztexte: https://github.com/kolkrabeofdoom/Horn-und-Zorn -->
 <title>Horn &amp; Zorn</title>
-<meta name="claude:search" content="Horn &amp; Zorn ist ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen mit Combos, je drei Spezialfähigkeiten, Superangriff und Finisher treten in fünf Arenen an: Turnier, Duell gegen die KI, zu zweit an einer Tastatur oder Training. Dunkle, glitzernde Neon-Optik, Tastatur, Gamepad und Touch. Beat 'em up, Fighting Game, Einhorn-Kampfspiel.">
+<meta name="description" content="Horn &amp; Zorn ist ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen mit Combos, je drei Spezialfähigkeiten, Superangriff und Finisher treten in fünf Arenen an: Turnier, Duell gegen die KI, zu zweit an einer Tastatur oder Training. Dunkle, glitzernde Neon-Optik, Tastatur, Gamepad und Touch. Beat 'em up, Fighting Game, Einhorn-Kampfspiel.">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Horn &amp; Zorn"><meta property="og:description" content="Prügelspiel mit Einhörnern, direkt im Browser. Am Ende darfst du zuschlagen oder umarmen."><meta property="og:url" content="https://kolkrabeofdoom.github.io/Horn-und-Zorn/"><meta property="og:image" content="https://kolkrabeofdoom.github.io/Horn-und-Zorn/img/titel.jpg"><meta property="og:image:width" content="1360"><meta property="og:image:height" content="738"><meta property="og:image:alt" content="Zwei Einhörner kreuzen über einem Abgrund die Hörner, dahinter ein riesiger Mond und zwei Regenbögen"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#120b1c">
-<meta name="version" content="1.2.0">
+<meta name="version" content="1.0.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400.woff2) format("woff2")}
@@ -26,25 +29,20 @@ body{margin:0;background:var(--ink);color:var(--fg);font:600 16px/1.45 "Chakra P
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.fokus :focus{outline:3px solid var(--butter);outline-offset:3px}
+a{color:var(--butter)}
 .scr{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y;z-index:5}
 h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<canvas id="c" aria-label="Spielfläche"></canvas>
 
-<style>
+/* Ladebildschirm */
 #load{display:grid;align-content:end;justify-content:center;justify-items:center;gap:14px;padding-bottom:clamp(24px,6vh,60px);background:linear-gradient(#120b1c00 38%,#120b1ccc 70%,#120b1c),url(img/titel.jpg) 50% 30%/cover var(--ink);text-align:center;z-index:30}
 #load h1{font-size:clamp(44px,min(11vw,17vh),112px);text-shadow:0 5px 0 var(--pink),0 10px 30px #000}#load p{text-shadow:0 2px 6px #000}
 #load .bar{width:min(420px,76vw);height:14px;border:2px solid var(--fg);border-radius:9px;padding:2px}
 #load .bar i{display:block;height:100%;width:3%;border-radius:5px;background:linear-gradient(90deg,#ff3b5c,#ff8a2b,#ffd93b,#3ddc84,#2bb8ff,#ff5bd0);transition:width .25s}
-</style>
-<section id="load" class="scr"><h1>Horn &amp; Zorn</h1><div class="bar"><i id="lb"></i></div><p id="lt">Einhörner werden gestriegelt …</p></section>
 
-<style>
+/* Titelbild */
 #title{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#120b1cd9 0,#120b1c8c 42%,#120b1c00 72%)}
 #title .art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ink) 0 14%,#120b1c00 48%),url(img/titel.jpg) 100% 35%/auto 100% no-repeat var(--ink);animation:art 44s infinite}#title .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120b1cb0,#120b1c00 45%)}
 @keyframes art{0%,42%{opacity:1}47%,94%{opacity:0}100%{opacity:1}}
@@ -60,14 +58,8 @@ p{margin:0}
 #title .ft{font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 @media(max-height:760px){#title .tag{margin-top:12px}#title h1{margin-top:0}.menu{grid-template-columns:auto auto;justify-content:start;margin:8px 0 0}.menu .sm{grid-column:1/-1}}
 @media(max-height:480px){#title h1{font-size:50px}#title .tag{font-size:15px;margin-top:6px}#title .ft{font-size:13px}}
-</style>
-<section id="title" class="scr" hidden>
-  <div class="art"></div>
-  <div><h1><span>Horn</span><span>&amp; Zorn</span></h1><p class="tag">Sechs Einhörner, fünf Arenen, null Vernunft. Am Ende darfst du zuschlagen oder umarmen.</p></div>
-  <div><nav class="menu" id="mm"><button data-m="arcade">Turnier</button><button data-m="duel">Duell gegen die KI</button><button data-m="two">Zu zweit</button><button data-m="train">Training</button><div class="sm"><button data-m="help">Steuerung</button><button data-m="opts">Einstellungen</button><button data-m="inst" hidden>Als App installieren</button><button data-m="neu" hidden>Neue Fassung starten</button></div></nav><p class="ft" id="ft"></p></div>
-</section>
 
-<style>
+/* Auswahl */
 #sel{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 #sel .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #sel h2{font-size:clamp(22px,3.6vw,40px);text-shadow:0 3px 12px #000}
@@ -88,15 +80,8 @@ p{margin:0}
 #sel .row button.on{background:var(--butter);color:#1c1204}
 @media(max-width:640px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}#grid button{aspect-ratio:1.5}.card ul{display:none}.card{padding:10px 12px}}
 @media(max-height:560px){.card ul,.card p{display:none}#grid{width:min(560px,100%)}}
-</style>
-<section id="sel" class="scr" hidden>
-  <div class="top"><h2 id="sh">Wer zieht in den Kampf?</h2><button class="chipb" id="sback">Zurück</button></div>
-  <div class="info"><div class="card" id="cA"></div><div class="card" id="cB"></div></div>
-  <div class="row" id="stg" hidden></div>
-  <div id="grid"></div>
-</section>
 
-<style>
+/* Anzeige im Kampf */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .bars{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,1.4vw,18px);align-items:start;max-width:1280px;margin:auto}
 .hp{height:clamp(18px,2.8vw,30px);background:#120b1cd0;border:2px solid #fff;transform:skewX(-18deg);position:relative;overflow:hidden;border-radius:3px}
@@ -126,19 +111,12 @@ p{margin:0}
 kbd{font:700 .92em "Chakra Petch",monospace;border:2px solid currentColor;border-radius:6px;padding:0 .45em;display:inline-block;min-width:1.9em;text-align:center}
 #clk,#pbt{pointer-events:auto;cursor:pointer;touch-action:manipulation}#pbt{display:flex;justify-content:center;width:52px;height:46px;margin:0 auto;padding:5px 0 0}#pbt svg{width:26px;height:26px;border-radius:50%;background:#120b1cb0;box-shadow:0 0 0 1.5px #fff9;stroke:#fff;stroke-width:2.6;stroke-linecap:round}#pbt:hover svg{background:var(--pink)}
 .tch .mt{bottom:auto;top:calc(88px + env(safe-area-inset-top,0px));width:29vw}.tch .mt span{display:none}.tch .call{top:calc(112px + env(safe-area-inset-top,0px))}.tch #fin{bottom:auto;top:46%}
-</style>
-<div id="hud" hidden>
-  <div class="bars"><div class="L"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div><div><div id="clk">75</div><button id="pbt" aria-label="Pause" title="Pause"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 8.6v8.8M16 8.6v8.8"/></svg></button></div><div class="R"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div></div>
-  <div class="call L"></div><div class="call R"></div><div class="cmb L"></div><div class="cmb R"></div>
-  <div id="big"><b></b><span></span></div>
-  <div id="fin" hidden><p>Noch wackelt jemand. Wie soll das enden?</p><div><button id="fF"></button><button id="fH"></button></div></div>
-  <div class="mt L"><span></span><div class="b"><i></i></div></div><div class="mt R"><span></span><div class="b"><i></i></div></div>
-</div>
 
-<style>
-#touch{position:fixed;inset:auto 0 0;height:210px;z-index:4;pointer-events:none}
+/* Fingerbedienung, Ankuendigung, Dialoge */
+#touch{position:fixed;inset:auto 0 0;height:210px;z-index:2;pointer-events:none}
 #touch button{position:absolute;pointer-events:auto;touch-action:none;width:62px;height:62px;border-radius:50%;background:#120b1c9c;border:2px solid #fff9;font-size:13px;font-weight:700;padding:0}
 #touch button.on{background:var(--pink)}
+#kreuz{position:absolute;left:env(safe-area-inset-left,0px);bottom:env(safe-area-inset-bottom,0px);width:196px;height:206px;pointer-events:auto;touch-action:none}
 #vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:#120b1c;z-index:8;text-align:center;overflow:hidden}
 #vs div{animation:vl .45s both cubic-bezier(.2,1.4,.4,1)}#vs div:last-child{animation-name:vr}@keyframes vl{from{translate:-110% 0}}@keyframes vr{from{translate:110% 0}}
 #vs canvas{width:min(34vw,54vh);height:auto;border-radius:14px;background:var(--bg);border-bottom:8px solid var(--ac)}
@@ -152,19 +130,46 @@ kbd{font:700 .92em "Chakra Petch",monospace;border:2px solid currentColor;border
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 18px;align-items:center}input[type=range]{width:100%;height:44px;accent-color:var(--pink)}select{font:inherit;font-size:16px;color:var(--fg);background:#3a2458;border:0;border-radius:7px;min-height:44px;padding:0 12px;width:100%}input[type=checkbox]{width:28px;height:28px;accent-color:var(--pink)}
 @media(max-height:780px) and (min-width:660px){.box:has(.set){width:min(940px,100%)}.box:has(.set) h2{font-size:clamp(22px,3vw,34px);margin-bottom:8px}.set{grid-template-columns:repeat(2,minmax(0,1fr) minmax(0,1.25fr));gap:8px 20px}}
 @media(max-height:480px){.dlg{padding-top:8px;padding-bottom:8px}.box{padding:14px 22px}.act{margin-top:10px}}
-</style>
-<div id="touch" hidden></div>
-<section id="vs" class="scr" hidden></section>
-<style>
+
+/* Leistung, Hinweis, ruhiger Modus */
 #perf{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;background:#120b1cd0;border-radius:5px;padding:2px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
 #hint{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);z-index:7;width:min(400px,calc(100vw - 24px));background:#1d1230;border-left:6px solid var(--butter);border-radius:9px;padding:14px 18px}
 #hint p{font-size:15px;line-height:1.4;margin:4px 0 6px}#hint small{display:block;font-size:13px;color:var(--dim);margin-bottom:10px}#hint button{background:#3a2458;border-radius:6px;padding:4px 16px;font-weight:700}
 .calm .hp.low .g,.calm .mt.full .b i,.calm #title .art{animation:none}.calm #big.go,.calm .call.go,.calm #vs div{animation-name:ein}@keyframes ein{0%{opacity:0}14%,86%{opacity:1}100%{opacity:var(--aus,0)}}.calm #vs div{--aus:1}
 .set small{display:block;font-size:14px;color:var(--dim)}
 </style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Spielfläche"></canvas>
+
+<section id="load" class="scr"><h1>Horn &amp; Zorn</h1><div class="bar"><i id="lb"></i></div><p id="lt">Einhörner werden gestriegelt …</p></section>
+
+<section id="title" class="scr" hidden>
+  <div class="art"></div>
+  <div><h1><span>Horn</span><span>&amp; Zorn</span></h1><p class="tag">Sechs Einhörner, fünf Arenen, null Vernunft. Am Ende darfst du zuschlagen oder umarmen.</p></div>
+  <div><nav class="menu" id="mm"><button data-m="arcade">Turnier</button><button data-m="duel">Duell gegen die KI</button><button data-m="two">Zu zweit</button><button data-m="train">Training</button><div class="sm"><button data-m="help">Steuerung</button><button data-m="opts">Einstellungen</button><button data-m="inst" hidden>Als App installieren</button><button data-m="neu" hidden>Neue Fassung starten</button></div></nav><p class="ft" id="ft"></p></div>
+</section>
+
+<section id="sel" class="scr" hidden>
+  <div class="top"><h2 id="sh">Wer zieht in den Kampf?</h2><button class="chipb" id="sback">Zurück</button></div>
+  <div class="info"><div class="card" id="cA"></div><div class="card" id="cB"></div></div>
+  <div class="row" id="stg" hidden></div>
+  <div id="grid"></div>
+</section>
+
+<div id="hud" hidden>
+  <div class="bars"><div class="L"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div><div><div id="clk">75</div><button id="pbt" aria-label="Pause" title="Pause"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 8.6v8.8M16 8.6v8.8"/></svg></button></div><div class="R"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div></div>
+  <div class="call L"></div><div class="call R"></div><div class="cmb L"></div><div class="cmb R"></div>
+  <div id="big"><b></b><span></span></div>
+  <div id="fin" hidden><p>Noch wackelt jemand. Wie soll das enden?</p><div><button id="fF"></button><button id="fH"></button></div></div>
+  <div class="mt L"><span></span><div class="b"><i></i></div></div><div class="mt R"><span></span><div class="b"><i></i></div></div>
+</div>
+
+<div id="touch" hidden></div>
+<section id="vs" class="scr" hidden></section>
 <div id="perf" hidden></div>
 <aside id="hint" hidden><b>Deine Grafikkarte macht gerade Pause</b><p></p><small></small><button>Alles klar</button></aside>
-<section id="dlg" class="scr dlg" hidden><div class="box" id="box"></div></section>
+<section id="dlg" class="scr dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div class="box" id="box"></div></section>
 
 <script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
 <script>addEventListener('error',e=>{if(e.target!==window&&e.target.tagName!=='SCRIPT')return;const t=document.getElementById('lt');if(t&&!window.__ok)t.textContent='Das hat nicht geladen. Bitte die Seite neu laden. ('+(e.message||'Netzwerk')+')'},true)</script>
