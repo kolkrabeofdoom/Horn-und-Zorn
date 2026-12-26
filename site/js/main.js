@@ -123,7 +123,7 @@ const SOFTTXT = 'Hier zeichnet gerade der Prozessor statt der Grafikkarte, desha
 // Ruhiger Modus: auf dem Titelbild immer an, damit niemand erst durch ein Gewitter zu den Einstellungen muss
 const calm = () => { fx.calm = save.calm || screen === 'title' || screen === 'load'; document.documentElement.classList.toggle('calm', save.calm); };
 function opts(ret) {
-  dlg('Einstellungen', '', [['Fertig', ret || closeDlg]], '#4dffd2', '', `<div class="set"><label for="o1">Musik</label><input id="o1" type="range" min="0" max="1" step=".05"><label for="o2">Effekte</label><input id="o2" type="range" min="0" max="1" step=".05"><label for="o3">Ansager</label><input id="o3" type="checkbox"><label for="o4">KI-Stärke</label><select id="o4"><option value="0">Fohlen</option><option value="1">Einhorn</option><option value="2">Nachtmahr</option></select><label for="o5">Grafik</label><select id="o5"><option value="auto">Automatisch</option><option value="2">Hoch</option><option value="1">Mittel</option><option value="0">Sparsam</option></select><label for="o6">Spieltempo</label><select id="o6"><option value="0">Gemütlich</option><option value="1">Flott</option><option value="2">Turbo</option></select><label for="o8">Ruhiger Modus<small>ohne Blitze und Wackeln</small></label><input id="o8" type="checkbox"><label for="o7">Leistung anzeigen</label><input id="o7" type="checkbox"></div>${SOFT ? `<p style="margin-top:14px;font-size:15px">${SOFTTXT}</p>` : ''}`);
+  dlg('Einstellungen', '', [['Fertig', ret || closeDlg]], '#4dffd2', `Fassung ${$('meta[name=version]')?.content || 'unbekannt'}`, `<div class="set"><label for="o1">Musik</label><input id="o1" type="range" min="0" max="1" step=".05"><label for="o2">Effekte</label><input id="o2" type="range" min="0" max="1" step=".05"><label for="o3">Ansager</label><input id="o3" type="checkbox"><label for="o4">KI-Stärke</label><select id="o4"><option value="0">Fohlen</option><option value="1">Einhorn</option><option value="2">Nachtmahr</option></select><label for="o5">Grafik</label><select id="o5"><option value="auto">Automatisch</option><option value="2">Hoch</option><option value="1">Mittel</option><option value="0">Sparsam</option></select><label for="o6">Spieltempo</label><select id="o6"><option value="0">Gemütlich</option><option value="1">Flott</option><option value="2">Turbo</option></select><label for="o8">Ruhiger Modus<small>ohne Blitze und Wackeln</small></label><input id="o8" type="checkbox"><label for="o7">Leistung anzeigen</label><input id="o7" type="checkbox"></div>${SOFT ? `<p style="margin-top:14px;font-size:15px">${SOFTTXT}</p>` : ''}`);
   const cl = $('#o8'); cl.checked = save.calm; cl.onchange = () => { save.calm = cl.checked; store(); calm(); };
   const tp = $('#o6'), pf = $('#o7'); tp.value = save.tempo; pf.checked = save.perf; tp.onchange = () => { save.tempo = +tp.value; store(); if (G && !G.attract) G.tempo = TEMPO[save.tempo]; }; pf.onchange = () => { save.perf = pf.checked; store(); $('#perf').hidden = !save.perf; };
   const [a, b, c, d, e] = ['o1', 'o2', 'o3', 'o4', 'o5'].map(i => $('#' + i)); a.value = save.music; b.value = save.fx; c.checked = save.speech; d.value = save.lvl; e.value = save.q; a.oninput = () => { save.music = +a.value; store(); }; b.oninput = () => { save.fx = +b.value; store(); }; b.onchange = () => au.fx.hit(1); c.onchange = () => { save.speech = c.checked; store(); }; d.onchange = () => { save.lvl = +d.value; store(); if (G) G.lvl = save.lvl; }; e.onchange = () => { save.q = e.value; store(); lv = grenze = 0; baseQ(); };
@@ -172,23 +172,30 @@ window.__g = { GPU, opt, compile, get lv() { return lv; }, getUnicorn,  get G() 
 
 // ---------- Laden ----------
 // ---------- Ohne Netz und als App ----------
-// Der Service Worker startet erst, wenn das Spiel laeuft. Lokal nur mit ?sw, sonst sieht man beim Basteln alte Dateien.
+// Lokal laeuft der Service Worker nur mit ?sw, sonst sieht man beim Basteln alte Dateien
+const SW = $('link[rel=manifest]') && (location.protocol === 'https:' || Q.has('sw')) ? navigator.serviceWorker : null;
 let frage = null; const knopf = (m, an) => { $(`[data-m=${m}]`).hidden = !an; };
 addEventListener('beforeinstallprompt', e => { if (!$('link[rel=manifest]')) return; e.preventDefault(); frage = e; knopf('inst', true); });
 async function installieren() { const f = frage; frage = null; knopf('inst', false); f?.prompt(); if ((await f?.userChoice)?.outcome === 'dismissed') { frage = f; knopf('inst', true); } }
+// Gibt es eine neue Fassung? Der Browser fragt von allein erst, wenn die Seite zur Ruhe kommt, und das tut ein Spiel nie. Also fragen wir selbst: beim Start und wenn jemand zurueckkommt.
+// Ist die neue Fassung da, bevor das Laden fertig ist, geht es gleich mit ihr weiter. Sonst erscheint auf dem Titelbild ein Knopf.
+async function nachsehen() {
+  if (!SW?.controller) return; const r = await SW.getRegistration(); if (!r) return; let zuletzt = 0;
+  const pruefen = () => { if (Date.now() - zuletzt > 6e5) { zuletzt = Date.now(); r.update().catch(() => { }); } }, los = w => { const f = () => w.state === 'installed' && w.postMessage('los'); f(); w.addEventListener('statechange', f); };
+  SW.addEventListener('controllerchange', () => { let eben = true; try { eben = Date.now() - sessionStorage.hzNeu < 6e4; sessionStorage.hzNeu = Date.now(); } catch { } if (screen !== 'load' || eben) return knopf('neu', true); $('#lt').textContent = 'Eine neue Fassung ist da …'; location.reload(); });
+  if (r.waiting) los(r.waiting); if (r.installing) los(r.installing); r.addEventListener('updatefound', () => r.installing && los(r.installing));
+  pruefen(); document.addEventListener('visibilitychange', () => document.hidden || pruefen());
+}
+// Erst wenn das Spiel laeuft: Vorrat fuer den Start ohne Netz anlegen, als App auch die Musik aller Arenen
 async function vorhalten() {
-  const sw = navigator.serviceWorker; if (!sw || !$('link[rel=manifest]') || location.protocol !== 'https:' && !Q.has('sw')) return;
-  try {
-    const alt = sw.controller, r = await sw.register('sw.js', { updateViaCache: 'none' }), los = w => { if (w.state === 'installed') w.postMessage('los'); else w.addEventListener('statechange', () => w.state === 'installed' && w.postMessage('los')); };
-    if (r.waiting) los(r.waiting); else if (r.installing) los(r.installing); r.addEventListener('updatefound', () => r.installing && los(r.installing));
-    if (alt) sw.addEventListener('controllerchange', () => knopf('neu', true)); // Beim naechsten Laden ist die neue Fassung dran
-    const alles = async () => { (await sw.ready).active.postMessage('alles'); navigator.storage?.persist?.(); }; addEventListener('appinstalled', alles); if (Q.has('app') || navigator.standalone) alles();
-  } catch (e) { console.warn('Kein Offline-Vorrat:', e); }
+  if (!SW) return; const alles = async () => { (await SW.ready).active.postMessage('alles'); navigator.storage?.persist?.(); };
+  try { if (!SW.controller) await SW.register('sw.js', { updateViaCache: 'none' }); addEventListener('appinstalled', alles); if (Q.has('app') || navigator.standalone) alles(); } catch (e) { console.warn('Kein Offline-Vorrat:', e); }
 }
 function portraits() { // Köpfe in kleine Bilder rendern
   const s = new THREE.Scene(); s.environment = scene.environment; s.environmentIntensity = .9; const k = new THREE.DirectionalLight('#fff', 2.4); k.position.set(3, 4, 5); const r = new THREE.DirectionalLight('#ff9ad8', 3); r.position.set(-4, 3, -4); s.add(k, r); const n = 320, rt = new THREE.WebGLRenderTarget(n, n, { samples: 4, type: THREE.HalfFloatType }), c = new THREE.PerspectiveCamera(24, 1, .1, 20), px = new Uint16Array(n * n * 4); const H = THREE.DataUtils.fromHalfFloat;
   return f => { const u = new Unicorn(f, s); u.apply({ ...POSE.stand, hr: [-.75, .08, 0], hd: [-.35, .02, .06], jaw: .25 }); for (let i = 0; i < 80; i++) u.hairStep(1, .0002); c.position.set(1.0, 2.0, 3.5); c.lookAt(.13, 1.80, 0); renderer.setRenderTarget(rt); renderer.setClearColor('#000', 0); renderer.clear(); renderer.render(s, c); renderer.readRenderTargetPixels(rt, 0, 0, n, n, px); renderer.setRenderTarget(null); renderer.setClearColor('#120b1c', 1); const cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), im = g.createImageData(n, n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = ((n - 1 - y) * n + x) * 4, b = (y * n + x) * 4; for (let q = 0; q < 3; q++) { const v = H(px[a + q]) * .95; im.data[b + q] = 255 * Math.pow(v * (2.2 * v + .35) / (v * (2.1 * v + .75) + .14), 1 / 2.2); } im.data[b + 3] = Math.min(1, H(px[a + 3])) * 255; } g.putImageData(im, 0, 0); u.dispose(); return cv; };
 }
+nachsehen().catch(() => { });
 (async () => {
   const bar = p => $('#lb').style.width = p + '%', T = ['Einhörner werden gestriegelt …', 'Glitzer wird abgewogen …', 'Theorie wird gelesen …', 'Moos wird gegossen …', 'Firmware wird geflasht …', 'Rendite wird erfunden …'];
   await Promise.race([Promise.all(['400 20px "Dela Gothic One"', '700 20px "Chakra Petch"'].map(f => document.fonts.load(f))).catch(() => { }), wait(2500)]); baseQ();

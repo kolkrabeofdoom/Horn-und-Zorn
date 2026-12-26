@@ -10,6 +10,7 @@
 <meta name="claude:search" content="Horn &amp; Zorn ist ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen mit Combos, je drei Spezialfähigkeiten, Superangriff und Finisher treten in fünf Arenen an: Turnier, Duell gegen die KI, zu zweit an einer Tastatur oder Training. Dunkle, glitzernde Neon-Optik, Tastatur, Gamepad und Touch. Beat 'em up, Fighting Game, Einhorn-Kampfspiel.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#120b1c">
+<meta name="version" content="1.1.2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400.woff2) format("woff2")}
@@ -55,10 +56,10 @@ p{margin:0}
 .menu{display:grid;gap:8px;justify-items:start;margin:20px 0 6px}
 .menu button{font-family:var(--disp);font-size:clamp(19px,2.7vw,30px);padding:7px 20px 8px;background:var(--ink);border-radius:6px;transition:transform .12s,background .12s,color .12s;text-align:left}
 .menu button:hover,.menu button:focus-visible{background:var(--pink);color:#17040c;transform:translateX(12px)}
-.menu .sm{display:flex;gap:8px;flex-wrap:wrap}.menu .sm button{font-family:inherit;font-size:16px;font-weight:700}
+.menu .sm{display:flex;gap:8px;flex-wrap:wrap}.menu .sm button{font-family:inherit;font-size:16px;font-weight:700}.menu [data-m=neu]{background:var(--butter);color:#17040c}
 #title .ft{font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 @media(max-height:760px){#title .tag{margin-top:12px}#title h1{margin-top:0}.menu{grid-template-columns:auto auto;justify-content:start;margin:8px 0 0}.menu .sm{grid-column:1/-1}}
-@media(max-height:430px){#title h1{font-size:50px}#title .tag{font-size:15px;margin-top:6px}#title .ft{font-size:13px}}
+@media(max-height:480px){#title h1{font-size:50px}#title .tag{font-size:15px;margin-top:6px}#title .ft{font-size:13px}}
 </style>
 <section id="title" class="scr" hidden>
   <div class="art"></div>

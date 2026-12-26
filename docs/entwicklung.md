@@ -44,7 +44,7 @@ pip install playwright pillow && playwright install chromium
 | `python3 test/spam.py 8 2` | Sucht zu starke Einzelattacken: eine Seite wiederholt stur denselben Angriff |
 | `python3 test/t4.py` | 90 Kämpfe KI gegen KI in der normalen Schleife, für Stabilität |
 | `python3 test/t6.py` | Umarmung, Revanche und ein ganzes Turnier per Tastendruck |
-| `python3 test/offline.py` | Offline-Vorrat: erster Besuch, Start ohne Server, Update, falsche Prüfsumme |
+| `python3 test/offline.py` | Offline-Vorrat: erster Besuch, Start ohne Server, Updates beim Laden und mitten im Spiel, falsche Prüfsumme |
 | `python3 test/handy.py` | Automatik mit simulierten Handys: Schärfe, Bildtakt, Hitze, schwacher Prozessor |
 | `python3 test/blitze.py` | Misst Lichtblitze normal und im ruhigen Modus, etwa 9 Minuten |
 | `python3 test/pops.py` | Sucht Sprünge in den Bewegungen und lose Haare |
@@ -88,11 +88,11 @@ Auf Geräten mit Fingerbedienung gelten eigene Stufen (`LV` in `main.js`): Oben 
 
 ## Offline-Vorrat
 
-`site/sw.js` hält jede Datei unter ihrer Prüfsumme vor. Nach einem Update holt der Browser im Hintergrund nur, was sich geändert hat, und auf dem Titelbild erscheint „Neue Fassung starten". Stimmt eine Prüfsumme nicht, bleibt alles beim Alten. Die Liste schreibt `python3 tools/sw.py`, beim Bauen der Pakete und auf GitHub passiert das von allein. Lokal ist der Vorrat aus, damit man beim Basteln keine alten Dateien sieht. Mit `?sw` in der Adresse lässt er sich einschalten.
+`site/sw.js` hält jede Datei unter ihrer Prüfsumme vor. Beim Start fragt das Spiel selbst nach einer neuen Fassung, denn der Browser tut das erst, wenn eine Seite zur Ruhe kommt, und ein Spiel kommt nie zur Ruhe. Geholt wird nur, was sich geändert hat. Ist die neue Fassung da, bevor das Laden fertig ist, startet das Spiel gleich mit ihr. Sonst erscheint auf dem Titelbild „Neue Fassung starten". Welche Fassung läuft, steht unten in den Einstellungen. Stimmt eine Prüfsumme nicht, bleibt alles beim Alten. Die Liste schreibt `python3 tools/sw.py`, beim Bauen der Pakete und auf GitHub passiert das von allein. Lokal ist der Vorrat aus, damit man beim Basteln keine alten Dateien sieht. Mit `?sw` in der Adresse lässt er sich einschalten.
 
 ## Online stellen
 
-Jede Änderung in `site/` auf `main` landet automatisch auf GitHub Pages (`.github/workflows/pages.yml`). Von Hand geht es unter Actions, „Spiel online stellen", Run workflow.
+Vorher die Fassung in `package.json` hochzählen und `python3 tools/sw.py` aufrufen, das schreibt die Nummer auch in die Seite. Jede Änderung in `site/` auf `main` landet automatisch auf GitHub Pages (`.github/workflows/pages.yml`). Von Hand geht es unter Actions, „Spiel online stellen", Run workflow.
 
 ## Offen
 
