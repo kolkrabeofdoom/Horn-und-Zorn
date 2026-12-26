@@ -31,7 +31,7 @@ export const FIGHTERS = [
 },
 {
   id: 'fabulosa', name: 'Fabulosa', role: 'Discokönigin im Exil, 140 bpm Ruhepuls',
-  accent: '#ff5bd0', accent2: '#7dfff0', bulk: .9, height: 1.0, speed: 1.16, power: 1.10, hp: 1010,
+  accent: '#ff5bd0', accent2: '#7dfff0', bulk: .9, height: 1.0, speed: 1.16, power: 1.165, hp: 1010,
   fur: '#fff4fa', light: '#ffc4dc', cA: '#ff2f9a', cB: '#28e0d0', cG: '#fff27a', glow: 1.2,
   patA: 3, patB: 4, hoof: '#ffd34d', horn: '#ffe9a8', eye: '#19c9ff', mane: 'flow', maneC: RB, tailC: RB,
   paint(x, y, z, b) {
@@ -51,7 +51,7 @@ export const FIGHTERS = [
 },
 {
   id: 'foucorn', name: 'Foucorn', role: 'Philosoph, Rollkragen, trifft dich zwischen den Zeilen',
-  accent: '#b58bff', accent2: '#ffffff', bulk: .94, height: 1.03, speed: 1.03, power: 1.1, hp: 1000,
+  accent: '#b58bff', accent2: '#ffffff', bulk: .94, height: 1.03, speed: 1.03, power: 1.085, hp: 1000,
   fur: '#d9b48f', light: '#f3dcc4', cA: '#15151b', cB: '#6b4a34', cG: '#b58bff', glow: 1,
   patA: 5, patB: 6, hoof: '#3a2a22', horn: '#d9c7ff', eye: '#7a4dff', mane: 'bald', maneC: ['#4a372c', '#2c211b'], tailC: ['#5a4334', '#2c211b'],
   paint(x, y, z, b) {
@@ -94,7 +94,7 @@ export const FIGHTERS = [
 },
 {
   id: 'huf9000', name: 'HUF-9000', role: 'Selbst gehostet, quelloffen, leicht gereizt',
-  accent: '#27e6ff', accent2: '#ff4fd8', bulk: 1.06, height: 1.02, speed: 1.04, power: 1.14, hp: 1020,
+  accent: '#27e6ff', accent2: '#ff4fd8', bulk: 1.06, height: 1.02, speed: 1.04, power: 1.10, hp: 1020,
   fur: '#dfe6ee', light: '#59636f', cA: '#2a313b', cB: '#39434f', cG: '#27e6ff', glow: 3.0, metal: .85, rough: .3,
   patA: 8, patB: 8, hoof: '#101418', horn: '#6ff4ff', eye: '#27e6ff', visor: true, mane: 'zopf', maneC: ['#f01fae', '#ff3d86'], tailC: ['#f01fae', '#ff3d86'],
   paint(x, y, z, b) {
@@ -119,7 +119,7 @@ export const FIGHTERS = [
 },
 {
   id: 'ruediger', name: 'Rendite-Rüdiger', role: 'Milliarden-Einhorn, vorbörslich, noch nie Gewinn gemacht',
-  accent: '#ffc93b', accent2: '#ff4040', bulk: 1.16, height: 1.05, speed: .96, power: .96, hp: 1040, boss: true,
+  accent: '#ffc93b', accent2: '#ff4040', bulk: 1.16, height: 1.05, speed: .96, power: .98, hp: 1040, boss: true,
   fur: '#ffb92e', light: '#ffe08a', cA: '#1b2338', cB: '#1b2338', cG: '#ffffff', glow: .15, metal: .92, rough: .22,
   patA: 9, patB: 9, hoof: '#120e08', horn: '#fff1b8', eye: '#ff4040', mane: 'slick', maneC: ['#fff3c4', '#ffd766'], tailC: ['#fff3c4', '#ffb92e'],
   paint(x, y, z, b) {
