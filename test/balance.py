@@ -30,17 +30,17 @@ if __name__=='__main__':
     finally: srv.kill()
     ids=R[0]['ids'];M=[m for r in R for m in r['out']];err=[e for r in R for e in r['err']];k=len(ids)
     json.dump(M,open('/tmp/balance.json','w'))
-    mw=[[0]*k for _ in ids];mn=[[0]*k for _ in ids];rw=[[0]*k for _ in ids];rn=[[0]*k for _ in ids];side=[0,0];src=[{} for _ in ids];lv={l:[[0,0] for _ in ids] for l in L};T=[];zeit=0
+    mw=[[0]*k for _ in ids];mn=[[0]*k for _ in ids];rw=[[0]*k for _ in ids];rn=[[0]*k for _ in ids];side=[0,0];src=[{} for _ in ids];lv={l:[[0,0] for _ in ids] for l in L};lr={l:[[0,0] for _ in ids] for l in L};T=[];zeit=0
     for m in M:
         s=[m['l'],m['r']];w,l=s[m['w']],s[1-m['w']];mw[w][l]+=1;mn[w][l]+=1;mn[l][w]+=1;side[m['w']]+=1;T+=m['t'];zeit+=m.get('zeit',0)
         lv[m['lvl']][w][0]+=1;lv[m['lvl']][w][1]+=1;lv[m['lvl']][l][1]+=1
         for x in m['rd']:
-            if x>=0: a,b=s[x],s[1-x];rw[a][b]+=1;rn[a][b]+=1;rn[b][a]+=1
+            if x>=0: a,b=s[x],s[1-x];lr[m['lvl']][a][0]+=1;lr[m['lvl']][a][1]+=1;lr[m['lvl']][b][1]+=1;rw[a][b]+=1;rn[a][b]+=1;rn[b][a]+=1
         for i in (0,1):
             for q,v in m['src'][i].items(): src[s[i]][q]=src[s[i]].get(q,0)+v
     pc=lambda a,b:f'{100*a/b:4.0f}' if b else '   -'
-    print(f'{len(M)} Matches, {len(T)} Runden in {time.time()-t0:.0f} s; Runde im Schnitt {sum(T)/len(T):.0f} s, {zeit} Zeitablaeufe, linke Seite gewinnt {100*side[0]/len(M):.0f} %');print('Runden gewonnen in %, Zeile gegen Spalte');print(' '*12+' '.join(f'{i[:6]:>6}' for i in ids)+'  Runden Matches  +/-   Schaden aus Schlag/Wurf/Spezial/Super'+('   je Staerke' if len(L)>1 else ''))
+    print(f'{len(M)} Matches, {len(T)} Runden in {time.time()-t0:.0f} s; Runde im Schnitt {sum(T)/len(T):.0f} s, {zeit} Zeitablaeufe, linke Seite gewinnt {100*side[0]/len(M):.0f} %');print('Runden gewonnen in %, Zeile gegen Spalte');print(' '*12+' '.join(f'{i[:6]:>6}' for i in ids)+'  Runden Matches  +/-   Schaden aus Schlag/Wurf/Spezial/Super'+('   Matches und Runden je Staerke' if len(L)>1 else ''))
     for i,x in enumerate(ids):
         a,b=sum(rw[i]),sum(rn[i]);c,d=sum(mw[i]),sum(mn[i]);S=src[i];ss=sum(S.values()) or 1
-        print(f'{x:12}'+' '.join('     .' if i==j else f'  {pc(rw[i][j],rn[i][j])}' for j in range(k))+f'   {100*a/b:5.1f}   {100*c/d:5.1f}  {98/math.sqrt(b):3.1f}   '+'/'.join(f'{100*S.get(q,0)/ss:.0f}' for q in ['schlag','wurf','spezial','super'])+('   '+' '.join(pc(*lv[l][i]) for l in L) if len(L)>1 else ''))
+        print(f'{x:12}'+' '.join('     .' if i==j else f'  {pc(rw[i][j],rn[i][j])}' for j in range(k))+f'   {100*a/b:5.1f}   {100*c/d:5.1f}  {98/math.sqrt(b):3.1f}   '+'/'.join(f'{100*S.get(q,0)/ss:.0f}' for q in ['schlag','wurf','spezial','super'])+('   '+' '.join(pc(*lv[l][i]) for l in L)+'  | '+' '.join(f'{100*lr[l][i][0]/max(1,lr[l][i][1]):5.1f}' for l in L) if len(L)>1 else ''))
     print('Fehler:',len(err),err[:3])

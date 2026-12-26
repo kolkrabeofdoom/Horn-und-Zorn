@@ -12,7 +12,8 @@ Hinweise
 - index.html direkt per Doppelklick klappt nicht, Browser sperren dabei Module und Modelldateien.
   Dafuer gibt es die Einzeldatei Horn-und-Zorn.html.
 - .js muss als text/javascript ausgeliefert werden (bei allen ueblichen Servern Standard).
-- IIS: web.config liegt bei, sie schaltet .glb frei.
+- IIS: web.config liegt bei, sie schaltet .glb und .webmanifest frei.
+- Ueber HTTPS laesst sich das Spiel als App installieren und startet nach dem ersten Laden auch ohne Netz.
 - Gamepads gibt der Browser je nach Version nur ueber HTTPS oder localhost frei.
 - Der Browser braucht WebGL 2 und eingeschaltete Hardwarebeschleunigung.
 
@@ -20,5 +21,5 @@ Lizenzen (Texte im Ordner lizenzen)
 - Programm: GNU AGPL 3.0 oder neuer. Weitergeben und veraendern erlaubt, solange der Quellcode offen bleibt.
   Wer eine veraenderte Fassung auf einen Server stellt, muss den Spielenden deren Quellcode anbieten.
 - Bilder, Musik und 3D-Figuren: CC BY-NC-SA 4.0. Namensnennung, nicht kommerziell, gleiche Lizenz.
-- Fremde Teile: three.js (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
+- Fremde Teile: three.js und meshoptimizer (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
 - Quellcode: https://github.com/kolkrabeofdoom/Horn-und-Zorn

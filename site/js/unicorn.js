@@ -2,6 +2,7 @@
 // Prozedurale Einhörner: SDF-Körper -> Surface Nets -> Skinning, IK-Rig, Haarphysik
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const Q = () => new THREE.Quaternion();
@@ -82,8 +83,9 @@ function dist(p, x, y, z) {
 
 const geoCache = new Map(), rigs = new Map();
 // In Blender gebaute Figur laden (tools/<id>.py -> models/<id>.glb)
+const entpackt = async b => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
 export async function loadRig(id) {
-  const g = await new GLTFLoader().loadAsync(`models/${id}.glb`); let m; const lod = {}; g.scene.traverse(o => { if (o.isSkinnedMesh) m = o; else if (o.isMesh) lod[o.name] = o.geometry.index.array; }); const G = m.geometry;
+  const roh = await fetch(`models/${id}.glb`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await entpackt(roh), ''); let m; const lod = {}; g.scene.traverse(o => { if (o.isSkinnedMesh) m = o; else if (o.isMesh) lod[o.name] = o.geometry.index.array; }); const G = m.geometry;
   // Drei Feinheitsstufen im selben Indexpuffer: volle Figur, leichte Fassung (Handy, Sparmodus), grobe Fassung (Schatten, Spiegelung)
   const a = G.index.array, b = lod.lod1 || a, c = lod.lod2 || a, all = new (G.attributes.position.count < 65536 ? Uint16Array : Uint32Array)(a.length + b.length + c.length); all.set(a); all.set(b, a.length); all.set(c, a.length + b.length); G.setIndex(new THREE.BufferAttribute(all, 1));
   if (opt.lite) delete G.morphAttributes.normal;

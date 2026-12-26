@@ -15,6 +15,8 @@ Reine ES-Module ohne Build-Schritt, alles in `site/js/`:
 | `audio.js` | Musikschleifen, erzeugte Geräusche, Ansager |
 | `data.js` | Werte und Texte der Figuren und Arenen |
 
+Daneben liegt `site/sw.js`, der Offline-Vorrat (siehe unten).
+
 Gezeichnet wird ein Zwischenbild zwischen zwei Kampfschritten, deshalb läuft es auf 75, 144 oder 240 Hz gleichmäßig. Haare rechnen immer nach der fertigen Körperhaltung. Alle Shader werden beim Laden übersetzt, damit im Kampf nichts stockt.
 
 ## Figuren neu bauen
@@ -25,7 +27,7 @@ npm install
 tools/figuren-bauen.sh            # alle, oder z. B. tools/figuren-bauen.sh fabulosa
 ```
 
-`figuren.py` modelliert Körper, Kleidung, Skelett und Mimik. `lod.mjs` ergänzt zwei leichtere Fassungen für Schatten, Spiegelung und Handys. Dieser Schritt ist Pflicht, sonst rechnet das Spiel überall mit voller Feinheit.
+`figuren.py` modelliert Körper, Kleidung, Skelett und Mimik. `lod.mjs` ergänzt zwei leichtere Fassungen für Schatten, Spiegelung und Handys. Dieser Schritt ist Pflicht, sonst rechnet das Spiel überall mit voller Feinheit. `packen.mjs` macht die Dateien klein genug fürs Netz: Punkte nach Gebrauch sortieren, Koordinaten auf ein Sechzehntel Millimeter runden, mit meshopt und gzip packen. Aus 25,6 MB werden so 4,7 MB ohne sichtbaren Unterschied. Das Spiel liest auch ungepackte `.glb`-Dateien, zum Ausprobieren reicht also `lod.mjs`. Die gepackten Dateien öffnet nur das Spiel, für Blender gibt es die `.blend`-Dateien.
 
 ## Prüfen
 
@@ -40,6 +42,8 @@ pip install playwright pillow && playwright install chromium
 | `python3 test/spam.py 8 2` | Sucht zu starke Einzelattacken: eine Seite wiederholt stur denselben Angriff |
 | `python3 test/t4.py` | 90 Kämpfe KI gegen KI in der normalen Schleife, für Stabilität |
 | `python3 test/t6.py` | Umarmung, Revanche und ein ganzes Turnier per Tastendruck |
+| `python3 test/offline.py` | Offline-Vorrat: erster Besuch, Start ohne Server, Update, falsche Prüfsumme |
+| `python3 test/blitze.py` | Misst Lichtblitze normal und im ruhigen Modus, etwa 9 Minuten |
 | `python3 test/pops.py` | Sucht Sprünge in den Bewegungen und lose Haare |
 | `python3 test/live.py` | Normale Schleife mit Menüs und Einstellungen |
 | `python3 test/a1.py hit walk turn` | Bildfolgen von Bewegungen, landen in `/tmp` |
@@ -49,18 +53,28 @@ Die übrigen Skripte in `test/` machen Kontaktbögen und Nahaufnahmen. In `tools
 
 ## Balance
 
-Stand 26.12.2026, gemessen mit 5.940 Matches (15.081 Runden) KI gegen KI über alle Stärken, Messfehler etwa ± 1,4 Punkte:
+Stand 26.12.2026, gemessen mit 5.940 Matches (15.166 Runden) KI gegen KI, Messfehler etwa ± 1,4 Punkte bei den Runden insgesamt und ± 4 bei den Matches je Stärke:
 
-| Figur | Gewonnene Runden |
-|---|---|
-| Kropotkina | 51,2 % |
-| Fabulosa | 51,1 % |
-| Foucorn | 47,9 % |
-| Mooswilda | 49,9 % |
-| HUF-9000 | 50,3 % |
-| Rendite-Rüdiger | 49,6 % |
+| Figur | Gewonnene Runden | Matches Fohlen | Matches Einhorn | Matches Nachtmahr |
+|---|---|---|---|---|
+| Kropotkina | 50,4 % | 49 % | 53 % | 50 % |
+| Fabulosa | 49,8 % | 50 % | 49 % | 52 % |
+| Foucorn | 50,2 % | 52 % | 51 % | 48 % |
+| Mooswilda | 48,5 % | 49 % | 46 % | 46 % |
+| HUF-9000 | 51,0 % | 54 % | 48 % | 52 % |
+| Rendite-Rüdiger | 50,1 % | 47 % | 53 % | 52 % |
+
+Die Grundstärke (`power` in `data.js`) gilt für alle. Dazu kommt `AIK` in `fight.js`: ein Schadensfaktor von höchstens 6 % je Figur und KI-Stärke, der nur wirkt, wenn die KI die Figur steuert. Mooswilda etwa überrollte vorher die schwächste KI und ging gegen die stärkste unter.
 
 Regeln, die Endlosschleifen verhindern: Nach Tanzen, Einfrieren und Festhalten ist man kurz immun, ebenso nach vertauschten Richtungen. Wiederholte Spezialangriffe verlieren Schaden und Wirkdauer und brauchen länger. Die KI erkennt Gefahrenzonen (`hz`), Wurzeln (`gr`) und den Strahl (`duck`) je nach Stärke. Die Werte zeigen, wie die KI spielt. Ob sich das unter Menschen genauso verteilt, müssen Menschen herausfinden.
+
+## Ruhiger Modus
+
+`fx.calm` schaltet Bildblitze, Kamerawackeln, Farbsäume, Druckwellen und das Zittern bei Treffern ab und dämpft Lichter, Ringe, Funken, Strahlen und Münzen. Auf dem Titelbild ist er immer an, damit niemand erst durch ein Gewitter zu den Einstellungen muss. Neue Effekte sollten über `fx.flash`, `fx.light`, `fx.ring` und `fx.burst` laufen, dann sind sie automatisch dabei. `test/blitze.py` misst angelehnt an WCAG 2.3.1, ist aber keine medizinische Prüfung. Größter Helligkeitssprung des ganzen Bildes: normal bis zu 17 %, im ruhigen Modus unter 3 %. Fläche mit mehr als drei Blitzen pro Sekunde: normal bis zu 18 %, im ruhigen Modus höchstens 4 %.
+
+## Offline-Vorrat
+
+`site/sw.js` hält jede Datei unter ihrer Prüfsumme vor. Nach einem Update holt der Browser im Hintergrund nur, was sich geändert hat, und auf dem Titelbild erscheint „Neue Fassung starten". Stimmt eine Prüfsumme nicht, bleibt alles beim Alten. Die Liste schreibt `python3 tools/sw.py`, beim Bauen der Pakete und auf GitHub passiert das von allein. Lokal ist der Vorrat aus, damit man beim Basteln keine alten Dateien sieht. Mit `?sw` in der Adresse lässt er sich einschalten.
 
 ## Online stellen
 
@@ -69,4 +83,5 @@ Jede Änderung in `site/` auf `main` landet automatisch auf GitHub Pages (`.gith
 ## Offen
 
 - **Blender-Export:** `test/dump.py` und `tools/komplett.py` erzeugen die kompletten `.blend`-Dateien. `dump.py` passt seit dem Umbau der Haare auf die Grafikkarte nicht mehr und muss vor dem nächsten Export angepasst werden (Figur mit `raw = true` erzeugen, Haarnetz aus den Knoten berechnen). Die Dateien in `blender/` sind davon nicht betroffen.
+- **Ruhiger Modus:** Mit Menschen testen, die ihn brauchen.
 - **Browser:** Getestet in Chromium-Browsern. Firefox und Safari fehlen noch.

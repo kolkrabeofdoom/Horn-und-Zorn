@@ -9,7 +9,7 @@ const colCache = {}; const col = c => colCache[c] || (colCache[c] = new THREE.Co
 
 class Particles {
   constructor(scene, N = 5000) {
-    this.N = N; this.live = []; this.free = Array.from({ length: N }, () => ({ l: 0 }));
+    this.N = N; this.calm = false; this.live = []; this.free = Array.from({ length: N }, () => ({ l: 0 }));
     const g = this.g = new THREE.BufferGeometry(); this.p = new Float32Array(N * 3); this.c = new Float32Array(N * 4); this.s = new Float32Array(N * 3);
     for (const [n, a, k] of [['position', this.p, 3], ['aC', this.c, 4], ['aS', this.s, 3]]) g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(35048));
     this.m = new THREE.ShaderMaterial({
@@ -28,13 +28,13 @@ class Particles {
   }
   // o: x,y,z,n,c,sp,dir[x,y,z],spread,g,life,size,shape,drag,grow,floor
   emit(o) {
-    const n = o.n || 1;
+    const n = this.calm && o.n > 4 ? Math.ceil(o.n * .4) : o.n || 1;
     for (let k = 0; k < n; k++) {
       const q = this.free.pop(); if (!q) return; this.live.push(q); const c = col(Array.isArray(o.c) ? pick(o.c) : o.c || '#fff');
       const th = R(6.283), cz = R(-1, 1), sr = Math.sqrt(1 - cz * cz), sp = (o.sp || 0) * R(.3, 1), j = o.jit || 0, S = o.spread ?? 1, D = o.dir || [0, 0, 0];
       q.x = o.x + R(-j, j); q.y = o.y + R(-j, j); q.z = (o.z || 0) + R(-j, j) * .6;
       q.vx = Math.cos(th) * sr * sp * S + D[0] * R(.5, 1); q.vy = Math.sin(th) * sr * sp * S + D[1] * R(.5, 1); q.vz = cz * sp * S * .7 + D[2] * R(.5, 1);
-      q.g = o.g || 0; q.L = q.l = (o.life || .6) * R(.6, 1.15); q.sz = (o.size || .1) * R(.6, 1.3); q.sh = o.shape || 0; q.dr = o.drag ?? .97; q.gr = o.grow || 0; q.a = o.a ?? 1; q.r = q.sh === 0 || q.sh === 3 ? 0 : R(6.28); q.vr = q.sh === 2 ? R(-9, 9) : q.sh === 1 ? R(-3, 3) : 0; q.cr = c.r; q.cg = c.g; q.cb = c.b; q.fl = o.floor ?? 0;
+      q.g = o.g || 0; q.L = q.l = (o.life || .6) * R(.6, 1.15); q.sz = (o.size || .1) * R(.6, 1.3); q.sh = o.shape || 0; q.dr = o.drag ?? .97; q.gr = o.grow || 0; q.a = o.a ?? 1; q.r = q.sh === 0 || q.sh === 3 ? 0 : R(6.28); q.vr = q.sh === 2 ? R(-9, 9) : q.sh === 1 ? R(-3, 3) : 0; if (this.calm) { q.a *= .55; q.vr *= .25; } q.cr = c.r; q.cg = c.g; q.cb = c.b; q.fl = o.floor ?? 0;
     }
   }
   update(dt) {
@@ -77,11 +77,13 @@ export class FX {
     this.ringM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color() }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float t;void main(){float r=length(u),e=1.-pow(1.-t,3.);float w=.10*(1.-t)+.008;float a=smoothstep(w,0.,abs(r-e*.9))*(1.-t);a+=exp(-r*7.)*pow(1.-t,4.)*2.;gl_FragColor=vec4(c*a*1.5,1.);}' });
     this.flashC = new THREE.Color('#fff'); this.flashA = 0; this.gray = 0; this.grayT = 0; this.dark = 0; this.darkT = 0; this.ca = 0; this.zoom = 0; this.time = 0; this.pv = new THREE.Vector3();
   }
+  // Ruhiger Modus: keine Blitze, kein Wackeln, keine Farbsaeume; Lichter, Ringe und Funken gedaempft
+  get calm() { return this.P.calm; } set calm(v) { this.P.calm = v; }
   burst(x, y, c, o = {}) { this.P.emit({ x, y, z: o.z || .15, n: o.n || 22, c, sp: o.sp || 5, life: o.life || .55, size: o.size || .13, shape: o.shape ?? 1, g: o.g ?? 6, dir: o.dir, spread: o.spread, drag: o.drag ?? .94, jit: o.jit }); }
   // Ringe kommen aus einem Vorrat: neue Materialien mitten im Kampf wuerden Shader neu uebersetzen und ruckeln
-  ring(x, y, c, s = 1.4, T = .4, flat = false, z = .2) { const o = this.rings.pop() || (() => { const m = new THREE.Mesh(this.ringG, this.ringM.clone()); m.renderOrder = 16; return m; })(), u = o.material.uniforms; u.c.value.set(c); u.t.value = 0; o.position.set(x, y, z); o.rotation.x = flat ? -Math.PI / 2 : 0; o.scale.setScalar(s); this.scene.add(o); this.live.push({ t: 0, T, u: k => u.t.value = k, end: () => { this.scene.remove(o); this.rings.push(o); } }); }
+  ring(x, y, c, s = 1.4, T = .4, flat = false, z = .2) { const o = this.rings.pop() || (() => { const m = new THREE.Mesh(this.ringG, this.ringM.clone()); m.renderOrder = 16; return m; })(), u = o.material.uniforms; u.c.value.set(c).multiplyScalar(this.calm ? .3 : 1); u.t.value = 0; o.position.set(x, y, z); o.rotation.x = flat ? -Math.PI / 2 : 0; o.scale.setScalar(s); this.scene.add(o); this.live.push({ t: 0, T, u: k => u.t.value = k, end: () => { this.scene.remove(o); this.rings.push(o); } }); }
   shock(x, y, s = 1) { const q = this.shocks.reduce((a, b) => a.t > b.t ? a : b); q.t = 0; q.s = s; q.p.set(x, y, 0); }
-  light(x, y, c, I = 40, T = .35, z = 1.2) { const q = this.lights.reduce((a, b) => a.t < b.t ? a : b); q.l.color.set(c); q.l.position.set(x, y, z); q.t = q.T = T; q.I = I; return q; }
+  light(x, y, c, I = 40, T = .35, z = 1.2) { const q = this.lights.reduce((a, b) => a.t < b.t ? a : b); q.l.color.set(c); q.l.position.set(x, y, z); q.t = q.T = T; q.I = this.calm ? I * .22 : I; return q; }
   flash(c, a = .5) { this.flashC.set(c); this.flashA = a; }
   tween(T, u, end) { const e = { t: 0, T, u, end }; this.live.push(e); return e; }
   update(dt, real) {
@@ -126,8 +128,8 @@ export class FX {
   pass(m, target) { this.tri.material = m; this.r.setRenderTarget(target); this.r.render(this.scn, this.oc); }
   render() {
     const r = this.r, U = this.fin.uniforms, D = this.down.uniforms, B = this.upM.uniforms, m = this.mips, n = m.length;
-    U.uT.value = this.time % 50; U.uCA.value = this.ca; U.uGray.value = this.gray; U.uDark.value = this.dark; U.uZ.value = this.zoom; U.uFl.value.set(this.flashC.r, this.flashC.g, this.flashC.b, this.flashA);
-    this.shocks.forEach((s, i) => { const v = this.pv.copy(s.p).project(this.cam), T = .55; U.uShock.value[i].set(v.x * .5 + .5, v.y * .5 + .5, s.t * 1.5, s.t < T ? s.s * (1 - s.t / T) : 0); });
+    U.uT.value = this.time % 50; const ru = this.calm ? 0 : 1; U.uCA.value = this.ca * ru; U.uGray.value = this.gray; U.uDark.value = this.dark; U.uZ.value = this.zoom * ru; U.uFl.value.set(this.flashC.r, this.flashC.g, this.flashC.b, this.flashA * ru);
+    this.shocks.forEach((s, i) => { const v = this.pv.copy(s.p).project(this.cam), T = .55; U.uShock.value[i].set(v.x * .5 + .5, v.y * .5 + .5, s.t * 1.5, s.t < T ? s.s * (1 - s.t / T) * ru : 0); });
     r.setRenderTarget(this.rt); r.render(this.scene, this.cam); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = false;
     let src = this.rt; for (let i = 0; i < n; i++) { D.a.value = src.texture; D.px.value.set(1 / src.width, 1 / src.height); if (!i && this.q < 1) D.px.value.multiplyScalar(2); D.th.value = i ? 0 : 1; this.pass(this.down, m[i][0]); src = m[i][0]; }
     for (let i = n - 2; i >= 0; i--) { const lo = i === n - 2 ? m[n - 1][0] : m[i + 1][1]; B.a.value = m[i][0].texture; B.b.value = lo.texture; B.px.value.set(1 / lo.width, 1 / lo.height); this.pass(this.upM, m[i][1]); }

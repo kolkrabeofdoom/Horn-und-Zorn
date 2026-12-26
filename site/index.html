@@ -8,12 +8,16 @@
      Quellcode und Lizenztexte: https://github.com/kolkrabeofdoom/Horn-und-Zorn -->
 <title>Horn &amp; Zorn</title>
 <meta name="claude:search" content="Horn &amp; Zorn ist ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen mit Combos, je drei Spezialfähigkeiten, Superangriff und Finisher treten in fünf Arenen an: Turnier, Duell gegen die KI, zu zweit an einer Tastatur oder Training. Dunkle, glitzernde Neon-Optik, Tastatur, Gamepad und Touch. Beat 'em up, Fighting Game, Einhorn-Kampfspiel.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#120b1c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400.woff2) format("woff2")}
 @font-face{font-family:"Chakra Petch";font-weight:500;font-display:swap;src:url(fonts/chakra-petch-500.woff2) format("woff2")}
 @font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(fonts/chakra-petch-600.woff2) format("woff2")}
 @font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-700.woff2) format("woff2")}
+.calm .hp.low .g,.calm .mt.full .b i,.calm #title .art{animation:none}.calm #big.go,.calm .call.go,.calm #vs div{animation-name:ein}@keyframes ein{0%{opacity:0}14%,86%{opacity:1}100%{opacity:var(--aus,0)}}.calm #vs div{--aus:1}
+.set small{display:block;font-size:14px;color:var(--dim)}
 </style>
 <style>
 :root{color-scheme:dark;--ink:#120b1c;--pan:#1d1230ee;--line:#ffffff2e;--fg:#fff6fb;--dim:#cfc0dc;--pink:#ff3d8b;--butter:#ffe27a;--mint:#4dffd2;--p1:#ff3d8b;--p2:#4dffd2;--disp:"Dela Gothic One",Impact,"Arial Black",sans-serif}
@@ -55,12 +59,13 @@ p{margin:0}
 .menu button:hover,.menu button:focus-visible{background:var(--pink);color:#17040c;transform:translateX(12px)}
 .menu .sm{display:flex;gap:8px;flex-wrap:wrap}.menu .sm button{font-family:inherit;font-size:16px;font-weight:700}
 #title .ft{font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
-@media(max-height:560px){#title .tag{margin-top:12px}#title h1{margin-top:0}.menu{grid-template-columns:auto auto;justify-content:start;margin:8px 0 0}.menu .sm{grid-column:1/-1}}
+@media(max-height:760px){#title .tag{margin-top:12px}#title h1{margin-top:0}.menu{grid-template-columns:auto auto;justify-content:start;margin:8px 0 0}.menu .sm{grid-column:1/-1}}
+@media(max-height:430px){#title h1{font-size:50px}#title .tag{font-size:15px;margin-top:6px}#title .ft{font-size:13px}}
 </style>
 <section id="title" class="scr" hidden>
   <div class="art"></div>
   <div><h1><span>Horn</span><span>&amp; Zorn</span></h1><p class="tag">Sechs Einhörner, fünf Arenen, null Vernunft. Am Ende darfst du zuschlagen oder umarmen.</p></div>
-  <div><nav class="menu" id="mm"><button data-m="arcade">Turnier</button><button data-m="duel">Duell gegen die KI</button><button data-m="two">Zu zweit</button><button data-m="train">Training</button><div class="sm"><button data-m="help">Steuerung</button><button data-m="opts">Einstellungen</button></div></nav><p class="ft" id="ft"></p></div>
+  <div><nav class="menu" id="mm"><button data-m="arcade">Turnier</button><button data-m="duel">Duell gegen die KI</button><button data-m="two">Zu zweit</button><button data-m="train">Training</button><div class="sm"><button data-m="help">Steuerung</button><button data-m="opts">Einstellungen</button><button data-m="inst" hidden>Als App installieren</button><button data-m="neu" hidden>Neue Fassung starten</button></div></nav><p class="ft" id="ft"></p></div>
 </section>
 
 <style>
