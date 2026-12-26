@@ -45,6 +45,10 @@ pip install playwright pillow && playwright install chromium
 
 Die übrigen Skripte in `test/` machen Kontaktbögen und Nahaufnahmen. In `tools/archiv/` liegen Vorstufen, die nicht mehr gebraucht werden und nicht gepflegt sind.
 
+## Online stellen
+
+Jede Änderung in `site/` auf `main` landet automatisch auf GitHub Pages (`.github/workflows/pages.yml`). Von Hand geht es unter Actions, „Spiel online stellen", Run workflow.
+
 ## Offen
 
 - **Balance:** Mit 30 Kämpfen pro Figur schwanken die Siegquoten noch stark. Dafür braucht es deutlich mehr Durchläufe.

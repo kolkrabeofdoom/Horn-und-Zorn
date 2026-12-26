@@ -4,7 +4,9 @@ Ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen, fün
 
 ![Titelbild von Horn & Zorn](docs/titel.jpg)
 
-## Spielen
+**[Direkt im Browser spielen](https://kolkrabeofdoom.github.io/Horn-und-Zorn/)**, am besten mit Tastatur oder Gamepad. Der erste Start lädt knapp 40 MB.
+
+## Selbst hosten
 
 Browser verbieten Modulen und Modelldateien den Start per Doppelklick, deshalb braucht der Ordner `site` einen kleinen Webserver. Irgendeinen, der Greis im Keller reicht:
 
