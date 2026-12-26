@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Horn &amp; Zorn</title>
+<meta name="claude:search" content="Horn &amp; Zorn ist ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen mit Combos, je drei Spezialfähigkeiten, Superangriff und Finisher treten in fünf Arenen an: Turnier, Duell gegen die KI, zu zweit an einer Tastatur oder Training. Dunkle, glitzernde Neon-Optik, Tastatur, Gamepad und Touch. Beat 'em up, Fighting Game, Einhorn-Kampfspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:500;font-display:swap;src:url(fonts/chakra-petch-500.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(fonts/chakra-petch-600.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-700.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:dark;--ink:#120b1c;--pan:#1d1230ee;--line:#ffffff2e;--fg:#fff6fb;--dim:#cfc0dc;--pink:#ff3d8b;--butter:#ffe27a;--mint:#4dffd2;--p1:#ff3d8b;--p2:#4dffd2;--disp:"Dela Gothic One",Impact,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--fg);font:600 16px/1.45 "Chakra Petch","Trebuchet MS",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+.scr{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y;z-index:5}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spielfläche"></canvas>
+
+<style>
+#load{display:grid;align-content:end;justify-content:center;justify-items:center;gap:14px;padding-bottom:clamp(24px,6vh,60px);background:linear-gradient(#120b1c00 38%,#120b1ccc 70%,#120b1c),url(img/titel.jpg) 50% 30%/cover var(--ink);text-align:center;z-index:30}
+#load h1{font-size:clamp(44px,min(11vw,17vh),112px);text-shadow:0 5px 0 var(--pink),0 10px 30px #000}#load p{text-shadow:0 2px 6px #000}
+#load .bar{width:min(420px,76vw);height:14px;border:2px solid var(--fg);border-radius:9px;padding:2px}
+#load .bar i{display:block;height:100%;width:3%;border-radius:5px;background:linear-gradient(90deg,#ff3b5c,#ff8a2b,#ffd93b,#3ddc84,#2bb8ff,#ff5bd0);transition:width .25s}
+</style>
+<section id="load" class="scr"><h1>Horn &amp; Zorn</h1><div class="bar"><i id="lb"></i></div><p id="lt">Einhörner werden gestriegelt …</p></section>
+
+<style>
+#title{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#120b1cd9 0,#120b1c8c 42%,#120b1c00 72%)}
+#title .art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ink) 0 14%,#120b1c00 48%),url(img/titel.jpg) 100% 35%/auto 100% no-repeat var(--ink);animation:art 44s infinite}#title .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120b1cb0,#120b1c00 45%)}
+@keyframes art{0%,42%{opacity:1}47%,94%{opacity:0}100%{opacity:1}}
+@media(min-aspect-ratio:185/100){#title .art{background-size:auto,cover}}
+@media(max-aspect-ratio:1/1){#title .art{background:linear-gradient(var(--ink) 0 9%,#120b1c00 24% 50%,#120b1cd0 74%),url(img/titel.jpg) 50% 9vh/auto 100% no-repeat var(--ink)}#title .art::after{display:none}}
+#title h1{font-size:clamp(44px,min(11.5vw,20vh),150px);line-height:.88;text-shadow:0 5px 0 var(--pink),0 10px 34px #0009;transform:rotate(-3deg);transform-origin:0 50%;margin-top:clamp(8px,3vh,40px)}
+#title h1 span{display:block}
+#title .tag{font-size:clamp(16px,2vw,21px);max-width:26em;margin-top:26px;text-shadow:0 2px 8px #000}
+.menu{display:grid;gap:8px;justify-items:start;margin:20px 0 6px}
+.menu button{font-family:var(--disp);font-size:clamp(19px,2.7vw,30px);padding:7px 20px 8px;background:var(--ink);border-radius:6px;transition:transform .12s,background .12s,color .12s;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--pink);color:#17040c;transform:translateX(12px)}
+.menu .sm{display:flex;gap:8px;flex-wrap:wrap}.menu .sm button{font-family:inherit;font-size:16px;font-weight:700}
+#title .ft{font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
+@media(max-height:560px){#title .tag{margin-top:12px}#title h1{margin-top:0}.menu{grid-template-columns:auto auto;justify-content:start;margin:8px 0 0}.menu .sm{grid-column:1/-1}}
+</style>
+<section id="title" class="scr" hidden>
+  <div class="art"></div>
+  <div><h1><span>Horn</span><span>&amp; Zorn</span></h1><p class="tag">Sechs Einhörner, fünf Arenen, null Vernunft. Am Ende darfst du zuschlagen oder umarmen.</p></div>
+  <div><nav class="menu" id="mm"><button data-m="arcade">Turnier</button><button data-m="duel">Duell gegen die KI</button><button data-m="two">Zu zweit</button><button data-m="train">Training</button><div class="sm"><button data-m="help">Steuerung</button><button data-m="opts">Einstellungen</button></div></nav><p class="ft" id="ft"></p></div>
+</section>
+
+<style>
+#sel{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#sel .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sel h2{font-size:clamp(22px,3.6vw,40px);text-shadow:0 3px 12px #000}
+.chipb{background:var(--ink);border-radius:6px;padding:6px 16px}
+.chipb:hover{background:#3a2458}
+#sel .info{display:flex;justify-content:space-between;gap:16px;flex:1;align-items:flex-end}
+.card{width:min(330px,46%);background:var(--pan);border-radius:10px;padding:14px 16px;border-top:5px solid var(--ac,var(--pink))}
+.card h3{font-size:clamp(18px,2.4vw,28px)}.card p{font-size:14px;color:var(--dim)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:9px 0;font-size:14px;align-items:center}.card dd{margin:0;height:8px;background:#ffffff1f;border-radius:4px;overflow:hidden}.card dd i{display:block;height:100%;background:var(--ac)}
+.card ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.35}.card li{padding:3px 0}.card li b{color:var(--butter)}
+#grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:min(860px,100%);margin:0 auto}
+#grid button{position:relative;padding:0;border-radius:9px;overflow:hidden;background:var(--bg);aspect-ratio:1/1.05;border:3px solid #0000;transition:transform .12s}
+#grid button:hover,#grid button:focus-visible{transform:translateY(-6px);border-color:#fff}
+#grid button.a{border-color:var(--p1)}#grid button.b{border-color:var(--p2)}
+#grid canvas{width:100%;height:100%;display:block;object-fit:cover}
+#grid span{position:absolute;inset:auto 0 0;background:#120b1ccc;font-size:clamp(13px,1.35vw,15px);padding:3px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sel .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#sel .row button.on{background:var(--butter);color:#1c1204}
+@media(max-width:640px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}#grid button{aspect-ratio:1.5}.card ul{display:none}.card{padding:10px 12px}}
+@media(max-height:560px){.card ul,.card p{display:none}#grid{width:min(560px,100%)}}
+</style>
+<section id="sel" class="scr" hidden>
+  <div class="top"><h2 id="sh">Wer zieht in den Kampf?</h2><button class="chipb" id="sback">Zurück</button></div>
+  <div class="info"><div class="card" id="cA"></div><div class="card" id="cB"></div></div>
+  <div class="row" id="stg" hidden></div>
+  <div id="grid"></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,1.4vw,18px);align-items:start;max-width:1280px;margin:auto}
+.hp{height:clamp(18px,2.8vw,30px);background:#120b1cd0;border:2px solid #fff;transform:skewX(-18deg);position:relative;overflow:hidden;border-radius:3px}
+.R .hp{transform:skewX(18deg)}
+.hp i{position:absolute;inset:0;transform-origin:100% 50%}.R .hp i{transform-origin:0 50%}
+.hp .r{background:#fff}.hp .g{background:linear-gradient(180deg,#fff9,#fff0 45%),var(--ac)}
+.hp.low .g{animation:pul .5s infinite alternate}@keyframes pul{to{filter:brightness(1.8)}}
+.nm{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-family:var(--disp);font-size:clamp(14px,1.9vw,22px);line-height:1.2;text-shadow:0 2px 5px #000}.R .nm{flex-direction:row-reverse}
+.nm em{font-style:normal;white-space:nowrap}.nm svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 2px;fill:none;stroke:#fff8;stroke-width:4;stroke-linecap:round}.nm svg.on{stroke:var(--butter);filter:drop-shadow(0 0 5px var(--butter))}
+#clk{font-family:var(--disp);font-size:clamp(28px,4.4vw,52px);line-height:1;min-width:1.6em;text-align:center;text-shadow:0 3px 0 #0009}
+#clk.hot{color:#ff5470}
+.mt{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));width:min(330px,36vw)}.mt.L{left:max(18px,env(safe-area-inset-left))}.mt.R{right:max(18px,env(safe-area-inset-right));text-align:right}
+.mt .b{height:13px;background:#120b1cd0;border:2px solid #fffb;transform:skewX(-18deg);overflow:hidden;border-radius:3px}.mt.R .b{transform:skewX(18deg)}
+.mt .b i{display:block;height:100%;background:var(--ac);transform-origin:0 50%}.mt.R .b i{transform-origin:100% 50%}
+.mt.full .b i{background:linear-gradient(90deg,#ff3b5c,#ff8a2b,#ffd93b,#3ddc84,#2bb8ff,#ff5bd0,#ff3b5c);background-size:200%;animation:sl 1s linear infinite}@keyframes sl{to{background-position:200% 0}}
+.mt span{font-size:14px;text-shadow:0 1px 4px #000}
+.call{position:absolute;top:clamp(92px,17vh,150px);font-family:var(--disp);font-size:clamp(16px,2.5vw,29px);line-height:1.1;text-shadow:0 3px 0 #000a,0 0 16px var(--ac);max-width:44vw;opacity:0}
+.call.L{left:22px}.call.R{right:22px;text-align:right}.call.go{animation:cl 1.5s}@keyframes cl{0%{opacity:0;translate:-50px 0}10%,78%{opacity:1;translate:0 0}100%{opacity:0}}.call.R.go{animation-name:clr}@keyframes clr{0%{opacity:0;translate:50px 0}10%,78%{opacity:1;translate:0 0}100%{opacity:0}}
+.cmb{position:absolute;top:32%;font-family:var(--disp);line-height:1;text-shadow:0 4px 0 #000a;transition:opacity .4s;opacity:0}.cmb.L{left:24px}.cmb.R{right:24px;text-align:right}.cmb b{font-weight:400;font-size:clamp(40px,7.5vw,88px);color:var(--ac);display:block}.cmb span{font-size:clamp(14px,1.8vw,20px)}
+#big{position:absolute;inset:26% 6% auto;text-align:center;font-family:var(--disp);opacity:0}
+#big b{display:block;font-weight:400;font-size:clamp(38px,9.6vw,120px);line-height:.98;text-shadow:0 6px 0 var(--pink),0 12px 40px #000}
+#big span{display:inline-block;font:700 clamp(16px,2vw,23px)/1.35 "Chakra Petch",sans-serif;margin-top:16px;text-shadow:0 2px 6px #000,0 0 18px #000;max-width:34em}
+#big.go{animation:bg var(--d,1.3s) both}@keyframes bg{0%{opacity:0;scale:2.3}9%{opacity:1;scale:.96}13%,86%{opacity:1;scale:1}100%{opacity:0;scale:1.05}}
+#fin{position:absolute;inset:auto 0 17%;text-align:center;font-size:clamp(17px,2.2vw,24px);text-shadow:0 2px 8px #000}
+#fin div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px;pointer-events:auto}
+#fin button{background:var(--ink);border:3px solid var(--butter);border-radius:9px;padding:8px 20px;font-family:var(--disp);font-size:clamp(15px,2vw,22px)}#fin button+button{border-color:#ff9ac8}#fin kbd{color:var(--butter)}
+kbd{font:700 .92em "Chakra Petch",monospace;border:2px solid currentColor;border-radius:6px;padding:0 .45em;display:inline-block;min-width:1.9em;text-align:center}
+#pbt{position:absolute;top:clamp(74px,11vw,112px);left:50%;transform:translateX(-50%);pointer-events:auto;background:#120b1cb0;border-radius:6px;padding:0 14px;font-size:14px}
+.tch .mt{bottom:auto;top:calc(88px + env(safe-area-inset-top,0px));width:29vw}.tch .mt span{display:none}.tch .call{top:calc(112px + env(safe-area-inset-top,0px))}.tch #fin{bottom:auto;top:46%}
+</style>
+<div id="hud" hidden>
+  <div class="bars"><div class="L"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div><div id="clk">75</div><div class="R"><div class="hp"><i class="r"></i><i class="g"></i></div><div class="nm"><span></span><em></em></div></div></div>
+  <button id="pbt">Pause</button>
+  <div class="call L"></div><div class="call R"></div><div class="cmb L"></div><div class="cmb R"></div>
+  <div id="big"><b></b><span></span></div>
+  <div id="fin" hidden><p>Noch wackelt jemand. Wie soll das enden?</p><div><button id="fF"></button><button id="fH"></button></div></div>
+  <div class="mt L"><span></span><div class="b"><i></i></div></div><div class="mt R"><span></span><div class="b"><i></i></div></div>
+</div>
+
+<style>
+#touch{position:fixed;inset:auto 0 0;height:210px;z-index:4;pointer-events:none}
+#touch button{position:absolute;pointer-events:auto;touch-action:none;width:62px;height:62px;border-radius:50%;background:#120b1c9c;border:2px solid #fff9;font-size:13px;font-weight:700;padding:0}
+#touch button.on{background:var(--pink)}
+#vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:#120b1c;z-index:8;text-align:center;overflow:hidden}
+#vs div{animation:vl .45s both cubic-bezier(.2,1.4,.4,1)}#vs div:last-child{animation-name:vr}@keyframes vl{from{translate:-110% 0}}@keyframes vr{from{translate:110% 0}}
+#vs canvas{width:min(34vw,54vh);height:auto;border-radius:14px;background:var(--bg);border-bottom:8px solid var(--ac)}
+#vs h2{font-size:clamp(18px,3.6vw,46px);margin-top:14px}#vs p{color:var(--dim);font-size:clamp(14px,1.5vw,17px);padding:0 4px}#vs b{font:400 clamp(34px,8vw,104px)/1 var(--disp);color:var(--butter)}
+.dlg{display:grid;place-items:center;background:#120b1cb8;z-index:10}
+.box{background:#1d1230;border-radius:14px;padding:clamp(18px,3vw,34px);width:min(760px,100%);max-height:100%;overflow:auto;border-top:7px solid var(--ac,var(--pink))}
+.box:has(.cols){width:min(1080px,100%)}.box h2{font-size:clamp(24px,4.4vw,46px);margin-bottom:12px}.box .q{font-size:clamp(17px,2.1vw,22px);margin:6px 0 18px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.act button{background:#3a2458;border-radius:7px;padding:8px 20px;font-weight:700}.act button:first-child{background:var(--pink);color:#17040c}.act button:hover{filter:brightness(1.2)}
+.pic{background:var(--bg);border-radius:10px;overflow:hidden;line-height:0}.pic canvas{width:100%;height:auto}.box.wp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:clamp(16px,2.6vw,30px);width:min(900px,100%);align-content:center}.wp>*{grid-column:2}.wp>.pic{grid-column:1;grid-row:1/span 6;align-self:start}@media(max-width:600px){.box.wp{display:block}.wp>.pic{width:150px;margin-bottom:12px}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:8px 26px}.cols h3{font-size:18px;margin:10px 0 6px}.cols div p{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px solid var(--line)}.cols span{text-align:right;flex:0 1 auto}.cols kbd{margin:1px 0}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 18px;align-items:center}input[type=range]{width:100%;height:44px;accent-color:var(--pink)}select{font:inherit;font-size:16px;color:var(--fg);background:#3a2458;border:0;border-radius:7px;min-height:44px;padding:0 12px;width:100%}input[type=checkbox]{width:28px;height:28px;accent-color:var(--pink)}
+</style>
+<div id="touch" hidden></div>
+<section id="vs" class="scr" hidden></section>
+<style>
+#perf{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;background:#120b1cd0;border-radius:5px;padding:2px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
+#hint{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);z-index:7;width:min(400px,calc(100vw - 24px));background:#1d1230;border-left:6px solid var(--butter);border-radius:9px;padding:14px 18px}
+#hint p{font-size:15px;line-height:1.4;margin:4px 0 6px}#hint small{display:block;font-size:13px;color:var(--dim);margin-bottom:10px}#hint button{background:#3a2458;border-radius:6px;padding:4px 16px;font-weight:700}
+</style>
+<div id="perf" hidden></div>
+<aside id="hint" hidden><b>Deine Grafikkarte macht gerade Pause</b><p></p><small></small><button>Alles klar</button></aside>
+<section id="dlg" class="scr dlg" hidden><div class="box" id="box"></div></section>
+
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<script>addEventListener('error',e=>{if(e.target!==window&&e.target.tagName!=='SCRIPT')return;const t=document.getElementById('lt');if(t&&!window.__ok)t.textContent='Das hat nicht geladen. Bitte die Seite neu laden. ('+(e.message||'Netzwerk')+')'},true)</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+HORN & ZORN: selbst hosten
+
+Alles hier sind statische Dateien. Kein PHP, kein Node, keine Datenbank, kein Internetzugriff.
+Den Ordner so, wie er ist, auf einen beliebigen Webserver legen, gern auch in ein Unterverzeichnis.
+
+Schnell ausprobieren (im Ordner, in dem diese Datei liegt):
+  Python:  python -m http.server 8080
+  Docker:  docker run --rm -p 8080:80 -v "$PWD:/usr/share/nginx/html:ro" nginx
+  Danach:  http://localhost:8080
+
+Hinweise
+- index.html direkt per Doppelklick klappt nicht, Browser sperren dabei Module und Modelldateien.
+  Dafuer gibt es die Einzeldatei Horn-und-Zorn.html.
+- .js muss als text/javascript ausgeliefert werden (bei allen ueblichen Servern Standard).
+- IIS: web.config liegt bei, sie schaltet .glb frei.
+- Gamepads gibt der Browser je nach Version nur ueber HTTPS oder localhost frei.
+- Der Browser braucht WebGL 2 und eingeschaltete Hardwarebeschleunigung.
+
+Fremde Teile: three.js (MIT), Schriften Dela Gothic One und Chakra Petch (SIL OFL), Lizenzen liegen bei.
