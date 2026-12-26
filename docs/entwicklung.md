@@ -46,6 +46,7 @@ pip install playwright pillow && playwright install chromium
 | `python3 test/t6.py` | Umarmung, Revanche und ein ganzes Turnier per Tastendruck |
 | `python3 test/offline.py` | Offline-Vorrat: erster Besuch, Start ohne Server, Updates beim Laden und mitten im Spiel, falsche Prüfsumme |
 | `python3 test/handy.py` | Automatik mit simulierten Handys: Schärfe, Bildtakt, Hitze, schwacher Prozessor |
+| `python3 test/vollbild.py` | Schalter für Vollbild: merken, Herausrutschen im Kampf, Esc als Pause, App ohne Schalter |
 | `python3 test/blitze.py` | Misst Lichtblitze normal und im ruhigen Modus, etwa 9 Minuten |
 | `python3 test/pops.py` | Sucht Sprünge in den Bewegungen und lose Haare |
 | `python3 test/live.py` | Normale Schleife mit Menüs und Einstellungen |

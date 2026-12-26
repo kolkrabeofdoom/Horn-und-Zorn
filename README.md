@@ -4,7 +4,7 @@ Ein 3D-Prügelspiel mit Einhörnern für den Browser. Sechs Kämpfer:innen, fün
 
 ![Titelbild von Horn & Zorn](docs/titel.jpg)
 
-**[Direkt im Browser spielen](https://kolkrabeofdoom.github.io/Horn-und-Zorn/)**, am besten mit Tastatur oder Gamepad. Der erste Start lädt rund 10 MB, die Musik der Arenen kommt nach und nach dazu. Danach startet das Spiel auch ohne Netz. Chrome, Edge und Verwandte bieten auf dem Titelbild „Als App installieren" an, dann liegt es wie ein normales Programm auf dem Rechner oder Handy.
+**[Direkt im Browser spielen](https://kolkrabeofdoom.github.io/Horn-und-Zorn/)**, am besten mit Tastatur oder Gamepad. Der erste Start lädt rund 10 MB, die Musik der Arenen kommt nach und nach dazu. Danach startet das Spiel auch ohne Netz. Chrome, Edge und Verwandte bieten auf dem Titelbild „Als App installieren" an, dann liegt es wie ein normales Programm auf dem Rechner oder Handy. Ohne Installation gibt es in den Einstellungen einen Schalter für Vollbild.
 
 **Achtung, es blitzt:** Superangriffe arbeiten mit Lichtblitzen, Wackeln und Farbsäumen. In den Einstellungen gibt es dagegen den **ruhigen Modus**. Er ist von Anfang an eingeschaltet, wenn dein System auf „Bewegung reduzieren" steht. Eine medizinische Prüfung ersetzt das nicht: Wer empfindlich auf Lichtblitze reagiert, sollte vorsichtig sein.
 
